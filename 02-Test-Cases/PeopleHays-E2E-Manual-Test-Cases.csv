@@ -1,0 +1,790 @@
+PeopleHays – Tổng quan bộ test,,,,,,,,
+Hệ thống: website tuyển dụng (October CMS 3 / Laravel). Phạm vi flow thủ công: Frontend (theme v3). Phần quản trị /pcms-backend được loại trừ.,,,,,,,,
+,,,,,,,,
+Suite,Module / Flow,Phạm vi,Nội dung kiểm tra,Lệnh chạy,Số case,PASS,FAIL,Tỷ lệ PASS
+EmailAuthFlowTest,A. Xác thực – Email,Frontend,"Chuẩn hoá email, tách họ tên, phân loại tài khoản mới/mật khẩu/OTP, OTP email 6 số, khoá sau 5 lần sai, giãn cách gửi lại",php plugins/pcms/user/tests/EmailAuthFlowTest.php,,,,
+PhoneAuthFlowTest,A. Xác thực – Số điện thoại,Frontend,"Chuẩn hoá SĐT (+84/84/0), OTP SMS, hết hạn, khoá 5 lần sai, giới hạn 5 lần gửi/giờ, ticket 15 phút",php plugins/pcms/user/tests/PhoneAuthFlowTest.php,,,,
+JobApplyEligibilityTest,B. Ứng tuyển,Frontend,Điều kiện ứng tuyển: phải có email hoặc SĐT đã xác minh,php plugins/pcms/recruitment/tests/JobApplyEligibilityTest.php,,,,
+ApplyStartStepTest,B. Ứng tuyển,Frontend,"Bước mở popup ứng tuyển (entry/phone/apply/edit/error), quy tắc CV và file upload ≤ 5MB",php plugins/pcms/recruitment/tests/ApplyStartStepTest.php,,,,
+CvTextExtractorTest,C. CV Autofill,Frontend,"Đọc text từ PDF/DOCX, từ chối .doc/.txt",php plugins/pcms/recruitment/tests/CvTextExtractorTest.php,,,,
+CvAiParserTest,C. CV Autofill,Frontend,"Gọi AI phân tích CV: schema JSON, cắt text 30.000 ký tự, prompt danh mục",php plugins/pcms/recruitment/tests/CvAiParserTest.php,,,,
+CvCatalogMatcherTest,C. CV Autofill,Frontend,"So khớp kết quả AI với danh mục (bỏ dấu, bỏ CP/JSC/Co.Ltd, giữ C++/C#)",php plugins/pcms/recruitment/tests/CvCatalogMatcherTest.php,,,,
+CvProfileMergerTest,C. CV Autofill,Frontend,"Gộp dữ liệu CV vào hồ sơ: giữ thứ tự cũ, ngày m/Y, lương",php plugins/pcms/recruitment/tests/CvProfileMergerTest.php,,,,
+CvAiSettingsTest,C. CV Autofill,Cấu hình,"Cấu hình AI mặc định (provider, model, giới hạn lượt = 5)",php plugins/pcms/recruitment/tests/CvAiSettingsTest.php,,,,
+CompanyVerifyStatusTest,D. NTD – Hồ sơ công ty,Frontend,Trạng thái xác minh công ty / chờ duyệt GPKD,php plugins/pcms/recruitment/tests/CompanyVerifyStatusTest.php,,,,
+JobPostCreditsAndSalaryTest,D. NTD – Đăng tin,Frontend,"Credit đăng tin, định dạng lương (75 → 7,500,000)",php plugins/pcms/recruitment/tests/JobPostCreditsAndSalaryTest.php,,,,
+EmployerJobDashboardTest,D. NTD – Quản lý tin,Frontend,"Lọc ngày, trạng thái tin (đang hiển thị/đã dừng/hết hạn), số ngày còn lại, quyền xem tin",php plugins/pcms/recruitment/tests/EmployerJobDashboardTest.php,,,,
+EmployerApplicantProfileTest,D. NTD – Hồ sơ ứng viên,Frontend,"Trạng thái ứng viên (Mới/Đã xem/Offer/Đã tuyển/Từ chối), quyền xem hồ sơ",php plugins/pcms/recruitment/tests/EmployerApplicantProfileTest.php,,,,
+EmployerPackagesTest,E. NTD – Gói dịch vụ,Frontend,"Tab gói (Đang sử dụng/Đã sử dụng/Mua gói), đăng ký gói",php plugins/pcms/recruitment/tests/EmployerPackagesTest.php,,,,
+PackageOrderStatusTest,E. NTD – Gói dịch vụ,Frontend,Vòng đời đơn gói: Chờ xử lý → Đã duyệt → Kích hoạt → Đang hoạt động → Hết hạn; cộng/trừ credit,php plugins/pcms/recruitment/tests/PackageOrderStatusTest.php,,,,
+EmployerMailerTest,F. Email tự động,Frontend,"4 email NTD: đăng tin, ứng viên mới, tin hết hạn, đăng ký gói",php plugins/pcms/recruitment/tests/EmployerMailerTest.php,,,,
+BackendCvImporterTest,Z. pcms-backend – Import CV,Backend (loại trừ),Import CV hàng loạt trong trang quản trị /pcms-backend,php plugins/pcms/recruitment/tests/BackendCvImporterTest.php,,,,
+ImportCvBatchReportTest,Z. pcms-backend – Import CV,Backend (loại trừ),Báo cáo CSV kết quả import CV (backend),php plugins/pcms/recruitment/tests/ImportCvBatchReportTest.php,,,,
+ImportCvQuotaTest,Z. pcms-backend – Import CV,Backend (loại trừ),Hạn mức import CV 60 file (backend),php plugins/pcms/recruitment/tests/ImportCvQuotaTest.php,,,,
+TỔNG,,,,,,,,
+Trong đó Frontend,,,,,,,,
+Trong đó Backend (loại trừ),,,,,,,,
+,,,,,,,,
+Ghi chú:,,,,,,,,
+"• Các test là script PHP độc lập (không phải PHPUnit): in PASS/FAIL từng case, exit code 1 nếu có lỗi.",,,,,,,,
+"• Chạy toàn bộ: for f in plugins/pcms/*/tests/*Test.php; do MAIL_MAILER=log php $f || echo ""FAILED: $f""; done",,,,,,,,
+• Luôn đặt MAIL_MAILER=log khi test local – file .env local đang gửi email THẬT qua SMTP.,,,,,,,,
+"• Dòng nền xám = test thuộc /pcms-backend (quản trị), chỉ liệt kê để đủ danh sách, không đưa vào flow thủ công.",,,,,,,,
+"• Unit test chỉ kiểm tra logic PHP; giao diện, popup, email thực tế phải test thủ công theo sheet Flow_E2E.",,,,,,,,
+Toàn bộ unit test tự động trong dự án,,,,,,,
+Nguồn: plugins/pcms/*/tests/*Test.php · Chạy ngày 2026-11-05 trên máy local · Kết quả lấy từ output PASS/FAIL thực tế,,,,,,,
+,,,,,,,
+Mã,Suite (file test),Plugin,Module / Flow,Phạm vi,Tên test case (gốc),Kết quả,Ngày chạy
+UT-EAF-001,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,normalize lower trim,PASS,2026-11-05
+UT-EAF-002,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,normalize invalid,PASS,2026-11-05
+UT-EAF-003,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,normalize too short domain,PASS,2026-11-05
+UT-EAF-004,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,split last space,PASS,2026-11-05
+UT-EAF-005,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,split single token,PASS,2026-11-05
+UT-EAF-006,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,split blank,PASS,2026-11-05
+UT-EAF-007,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,classify new,PASS,2026-11-05
+UT-EAF-008,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,classify password,PASS,2026-11-05
+UT-EAF-009,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,classify otp,PASS,2026-11-05
+UT-EAF-010,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,issue returns generator code,PASS,2026-11-05
+UT-EAF-011,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,otp stored hashed,PASS,2026-11-05
+UT-EAF-012,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,wrong code,PASS,2026-11-05
+UT-EAF-013,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,right code,PASS,2026-11-05
+UT-EAF-014,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,single use then missing,PASS,2026-11-05
+UT-EAF-015,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,wrong attempt 0,PASS,2026-11-05
+UT-EAF-016,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,wrong attempt 1,PASS,2026-11-05
+UT-EAF-017,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,wrong attempt 2,PASS,2026-11-05
+UT-EAF-018,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,wrong attempt 3,PASS,2026-11-05
+UT-EAF-019,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,lock after 5,PASS,2026-11-05
+UT-EAF-020,EmailAuthFlowTest,pcms/user,A. Xác thực – Email,Frontend,resend spacing,PASS,2026-11-05
+UT-PAF-001,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,leading 0 stripped,PASS,2026-11-05
+UT-PAF-002,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,spaces stripped,PASS,2026-11-05
+UT-PAF-003,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,+84 prefix stripped,PASS,2026-11-05
+UT-PAF-004,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,84 prefix stripped,PASS,2026-11-05
+UT-PAF-005,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,already normalized,PASS,2026-11-05
+UT-PAF-006,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,dashes stripped,PASS,2026-11-05
+UT-PAF-007,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,too short -> null,PASS,2026-11-05
+UT-PAF-008,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,letters -> null,PASS,2026-11-05
+UT-PAF-009,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,empty -> null,PASS,2026-11-05
+UT-PAF-010,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,double zero -> null,PASS,2026-11-05
+UT-PAF-011,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,VN display adds 0,PASS,2026-11-05
+UT-PAF-012,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,other ext shown with prefix,PASS,2026-11-05
+UT-PAF-013,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,no account -> new,PASS,2026-11-05
+UT-PAF-014,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,activated + password -> password,PASS,2026-11-05
+UT-PAF-015,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,legacy null flag counts as password,PASS,2026-11-05
+UT-PAF-016,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,no password -> otp,PASS,2026-11-05
+UT-PAF-017,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,not activated -> otp,PASS,2026-11-05
+UT-PAF-018,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,unverified secondary phone (password user) -> new,PASS,2026-11-05
+UT-PAF-019,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,unverified secondary phone (no password) -> new,PASS,2026-11-05
+UT-PAF-020,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,unverified secondary phone (legacy flag) -> new,PASS,2026-11-05
+UT-PAF-021,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,unverified sole contact -> otp,PASS,2026-11-05
+UT-PAF-022,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,activated phone ignores other accounts -> password,PASS,2026-11-05
+UT-PAF-023,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,activated passwordless ignores other accounts -> otp,PASS,2026-11-05
+UT-PAF-024,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,issueOtp returns generated code,PASS,2026-11-05
+UT-PAF-025,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,code stored hashed,PASS,2026-11-05
+UT-PAF-026,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,correct code -> ok,PASS,2026-11-05
+UT-PAF-027,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,code is single use,PASS,2026-11-05
+UT-PAF-028,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,spaces in code ignored,PASS,2026-11-05
+UT-PAF-029,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,dashes in code ignored,PASS,2026-11-05
+UT-PAF-030,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,code expires after validSeconds,PASS,2026-11-05
+UT-PAF-031,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,wrong #1,PASS,2026-11-05
+UT-PAF-032,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,wrong #2,PASS,2026-11-05
+UT-PAF-033,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,wrong #3,PASS,2026-11-05
+UT-PAF-034,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,wrong #4,PASS,2026-11-05
+UT-PAF-035,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,wrong #5 locks,PASS,2026-11-05
+UT-PAF-036,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,correct code after lock is rejected,PASS,2026-11-05
+UT-PAF-037,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,code not valid for another number,PASS,2026-11-05
+UT-PAF-038,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,first send allowed,PASS,2026-11-05
+UT-PAF-039,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,resend spacing enforced,PASS,2026-11-05
+UT-PAF-040,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,resend allowed after 60s,PASS,2026-11-05
+UT-PAF-041,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,5 sends per hour cap,PASS,2026-11-05
+UT-PAF-042,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,cap lifts after an hour,PASS,2026-11-05
+UT-PAF-043,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,ticket is 64 hex chars,PASS,2026-11-05
+UT-PAF-044,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,ticket not in otp store,PASS,2026-11-05
+UT-PAF-045,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,ticket consumed,PASS,2026-11-05
+UT-PAF-046,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,ticket is single use,PASS,2026-11-05
+UT-PAF-047,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,ticket expires after 15 minutes,PASS,2026-11-05
+UT-PAF-048,PhoneAuthFlowTest,pcms/user,A. Xác thực – Số điện thoại,Frontend,malformed ticket rejected,PASS,2026-11-05
+UT-JAE-001,JobApplyEligibilityTest,pcms/recruitment,B. Ứng tuyển,Frontend,both verified -> eligible,PASS,2026-11-05
+UT-JAE-002,JobApplyEligibilityTest,pcms/recruitment,B. Ứng tuyển,Frontend,verified email only -> eligible,PASS,2026-11-05
+UT-JAE-003,JobApplyEligibilityTest,pcms/recruitment,B. Ứng tuyển,Frontend,verified phone only -> eligible,PASS,2026-11-05
+UT-JAE-004,JobApplyEligibilityTest,pcms/recruitment,B. Ứng tuyển,Frontend,neither verified -> not eligible,PASS,2026-11-05
+UT-JAE-005,JobApplyEligibilityTest,pcms/recruitment,B. Ứng tuyển,Frontend,no accounts -> not eligible,PASS,2026-11-05
+UT-JAE-006,JobApplyEligibilityTest,pcms/recruitment,B. Ứng tuyển,Frontend,array-shaped account rows are supported,PASS,2026-11-05
+UT-ASS-001,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,guest -> entry,PASS,2026-11-05
+UT-ASS-002,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,expired job (guest) -> error,PASS,2026-11-05
+UT-ASS-003,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,expired job (user) -> error,PASS,2026-11-05
+UT-ASS-004,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,"logged in, no verified contact -> phone",PASS,2026-11-05
+UT-ASS-005,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,logged in + verified -> apply,PASS,2026-11-05
+UT-ASS-006,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,already applied -> edit,PASS,2026-11-05
+UT-ASS-007,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,owner -> error,PASS,2026-11-05
+UT-ASS-008,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,owner check before contact check,PASS,2026-11-05
+UT-ASS-009,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,"no CV, new apply -> upload required",PASS,2026-11-05
+UT-ASS-010,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,has CV -> optional,PASS,2026-11-05
+UT-ASS-011,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,edit keeps existing applyment CV,PASS,2026-11-05
+UT-ASS-012,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,5MB pdf ok,PASS,2026-11-05
+UT-ASS-013,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,over 5MB rejected,PASS,2026-11-05
+UT-ASS-014,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,extension case-insensitive,PASS,2026-11-05
+UT-ASS-015,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,docx ok,PASS,2026-11-05
+UT-ASS-016,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,doc ok,PASS,2026-11-05
+UT-ASS-017,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,exe rejected,PASS,2026-11-05
+UT-ASS-018,ApplyStartStepTest,pcms/recruitment,B. Ứng tuyển,Frontend,no extension rejected,PASS,2026-11-05
+UT-CTE-001,CvTextExtractorTest,pcms/recruitment,C. CV Autofill,Frontend,pdf: name extracted,PASS,2026-11-05
+UT-CTE-002,CvTextExtractorTest,pcms/recruitment,C. CV Autofill,Frontend,pdf: headline extracted,PASS,2026-11-05
+UT-CTE-003,CvTextExtractorTest,pcms/recruitment,C. CV Autofill,Frontend,"docx: paragraphs become lines, entities decoded",PASS,2026-11-05
+UT-CTE-004,CvTextExtractorTest,pcms/recruitment,C. CV Autofill,Frontend,"docx: w:br with attributes -> newline, w:tab -> space",PASS,2026-11-05
+UT-CTE-005,CvTextExtractorTest,pcms/recruitment,C. CV Autofill,Frontend,.doc rejected,PASS,2026-11-05
+UT-CTE-006,CvTextExtractorTest,pcms/recruitment,C. CV Autofill,Frontend,.txt rejected,PASS,2026-11-05
+UT-CTE-007,CvTextExtractorTest,pcms/recruitment,C. CV Autofill,Frontend,textless pdf -> empty_text,PASS,2026-11-05
+UT-CTE-008,CvTextExtractorTest,pcms/recruitment,C. CV Autofill,Frontend,corrupt pdf -> unreadable_file,PASS,2026-11-05
+UT-CTE-009,CvTextExtractorTest,pcms/recruitment,C. CV Autofill,Frontend,corrupt docx -> unreadable_file,PASS,2026-11-05
+UT-CTE-010,CvTextExtractorTest,pcms/recruitment,C. CV Autofill,Frontend,clean collapses whitespace,PASS,2026-11-05
+UT-CTE-011,CvTextExtractorTest,pcms/recruitment,C. CV Autofill,Frontend,clean survives invalid UTF-8,PASS,2026-11-05
+UT-CTE-012,CvTextExtractorTest,pcms/recruitment,C. CV Autofill,Frontend,clean keeps valid characters,PASS,2026-11-05
+UT-CTE-013,CvTextExtractorTest,pcms/recruitment,C. CV Autofill,Frontend,empty_text message,PASS,2026-11-05
+UT-CTE-014,CvTextExtractorTest,pcms/recruitment,C. CV Autofill,Frontend,unknown reason falls back,PASS,2026-11-05
+UT-CAP-001,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,model passed through,PASS,2026-11-05
+UT-CAP-002,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,temperature key absent,PASS,2026-11-05
+UT-CAP-003,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,json_schema response format,PASS,2026-11-05
+UT-CAP-004,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,strict schema,PASS,2026-11-05
+UT-CAP-005,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,text truncated to 30000,PASS,2026-11-05
+UT-CAP-006,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,job type names in prompt,PASS,2026-11-05
+UT-CAP-007,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,degree names in prompt,PASS,2026-11-05
+UT-CAP-008,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,schema root requires all keys,PASS,2026-11-05
+UT-CAP-009,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,schema root forbids extra keys,PASS,2026-11-05
+UT-CAP-010,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,schema root.personal requires all keys,PASS,2026-11-05
+UT-CAP-011,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,schema root.personal forbids extra keys,PASS,2026-11-05
+UT-CAP-012,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,schema root.experiences[] requires all keys,PASS,2026-11-05
+UT-CAP-013,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,schema root.experiences[] forbids extra keys,PASS,2026-11-05
+UT-CAP-014,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,schema root.educations[] requires all keys,PASS,2026-11-05
+UT-CAP-015,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,schema root.educations[] forbids extra keys,PASS,2026-11-05
+UT-CAP-016,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,schema root.skills[] requires all keys,PASS,2026-11-05
+UT-CAP-017,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,schema root.skills[] forbids extra keys,PASS,2026-11-05
+UT-CAP-018,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,schema root.languages[] requires all keys,PASS,2026-11-05
+UT-CAP-019,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,schema root.languages[] forbids extra keys,PASS,2026-11-05
+UT-CAP-020,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,schema root.certificates[] requires all keys,PASS,2026-11-05
+UT-CAP-021,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,schema root.certificates[] forbids extra keys,PASS,2026-11-05
+UT-CAP-022,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,openai keeps strict json_schema,PASS,2026-11-05
+UT-CAP-023,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,openai sends no max_tokens,PASS,2026-11-05
+UT-CAP-024,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,openai prompt has no shape (schema enforces it),PASS,2026-11-05
+UT-CAP-025,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,deepseek json_object,PASS,2026-11-05
+UT-CAP-026,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,deepseek max_tokens 8000,PASS,2026-11-05
+UT-CAP-027,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,deepseek prompt contains the word json,PASS,2026-11-05
+UT-CAP-028,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,deepseek prompt contains the shape,PASS,2026-11-05
+UT-CAP-029,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,deepseek no temperature,PASS,2026-11-05
+UT-CAP-030,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,anthropic sends no response_format,PASS,2026-11-05
+UT-CAP-031,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,anthropic max_tokens 8000,PASS,2026-11-05
+UT-CAP-032,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,anthropic prompt contains the shape,PASS,2026-11-05
+UT-CAP-033,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,custom json_object,PASS,2026-11-05
+UT-CAP-034,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,custom sends no max_tokens,PASS,2026-11-05
+UT-CAP-035,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,shape json has all top-level keys,PASS,2026-11-05
+UT-CAP-036,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,plain json,PASS,2026-11-05
+UT-CAP-037,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,fenced json,PASS,2026-11-05
+UT-CAP-038,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,fence without language,PASS,2026-11-05
+UT-CAP-039,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,json inside prose,PASS,2026-11-05
+UT-CAP-040,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,garbage -> null,PASS,2026-11-05
+UT-CAP-041,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,empty -> null,PASS,2026-11-05
+UT-CAP-042,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,scalar json -> null,PASS,2026-11-05
+UT-CAP-043,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,usage read,PASS,2026-11-05
+UT-CAP-044,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,usage missing,PASS,2026-11-05
+UT-CAP-045,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,non-int usage ignored,PASS,2026-11-05
+UT-CAP-046,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,disabled config -> ai_unavailable,PASS,2026-11-05
+UT-CAP-047,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,meta set even when unavailable,PASS,2026-11-05
+UT-CAP-048,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,strings trimmed,PASS,2026-11-05
+UT-CAP-049,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,invalid gender -> unknown,PASS,2026-11-05
+UT-CAP-050,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,impossible date -> null,PASS,2026-11-05
+UT-CAP-051,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,empty string -> null,PASS,2026-11-05
+UT-CAP-052,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,email trimmed,PASS,2026-11-05
+UT-CAP-053,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,phone kept as string,PASS,2026-11-05
+UT-CAP-054,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,null stays null,PASS,2026-11-05
+UT-CAP-055,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,empty + non-array experience rows dropped,PASS,2026-11-05
+UT-CAP-056,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,month zero-padded,PASS,2026-11-05
+UT-CAP-057,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,currently forces to = null,PASS,2026-11-05
+UT-CAP-058,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,currently kept,PASS,2026-11-05
+UT-CAP-059,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,to before from -> null,PASS,2026-11-05
+UT-CAP-060,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,education without school dropped,PASS,2026-11-05
+UT-CAP-061,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,year-only -> January,PASS,2026-11-05
+UT-CAP-062,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,month 13 -> null,PASS,2026-11-05
+UT-CAP-063,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,"levels clamped, junk -> null, nameless dropped",PASS,2026-11-05
+UT-CAP-064,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,numeric string level -> int,PASS,2026-11-05
+UT-CAP-065,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,non-bool not_expire -> false,PASS,2026-11-05
+UT-CAP-066,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,missing sections -> empty lists,PASS,2026-11-05
+UT-CAP-067,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,missing personal -> defaults,PASS,2026-11-05
+UT-CAP-068,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,missing email -> null,PASS,2026-11-05
+UT-CAP-069,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,missing phone -> null,PASS,2026-11-05
+UT-CAP-070,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,summary capped at 191,PASS,2026-11-05
+UT-CAP-071,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,headline capped at 191,PASS,2026-11-05
+UT-CAP-072,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,address capped at 191,PASS,2026-11-05
+UT-CAP-073,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,grade capped at 191,PASS,2026-11-05
+UT-CAP-074,CvAiParserTest,pcms/recruitment,C. CV Autofill,Frontend,text description column not capped,PASS,2026-11-05
+UT-CCM-001,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,diacritics + spaces,PASS,2026-11-05
+UT-CCM-002,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,legal tokens stripped,PASS,2026-11-05
+UT-CCM-003,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,co phan / jsc stripped,PASS,2026-11-05
+UT-CCM-004,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,co ltd stripped,PASS,2026-11-05
+UT-CCM-005,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,legal kept when not stripping,PASS,2026-11-05
+UT-CCM-006,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,keeps + and #,PASS,2026-11-05
+UT-CCM-007,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,"exact match, lowest id wins tie",PASS,2026-11-05
+UT-CCM-008,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,exact beats fuzzy,PASS,2026-11-05
+UT-CCM-009,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,case-insensitive exact,PASS,2026-11-05
+UT-CCM-010,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,weak fuzzy below threshold,PASS,2026-11-05
+UT-CCM-011,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,typo above threshold,PASS,2026-11-05
+UT-CCM-012,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,legal suffix ignored for companies,PASS,2026-11-05
+UT-CCM-013,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,null needle,PASS,2026-11-05
+UT-CCM-014,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,needle normalizes to empty,PASS,2026-11-05
+UT-CCM-015,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,no candidates,PASS,2026-11-05
+UT-CCM-016,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,java is not javascript,PASS,2026-11-05
+UT-CCM-017,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,state matched without diacritics,PASS,2026-11-05
+UT-CCM-018,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,company matched,PASS,2026-11-05
+UT-CCM-019,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,job title matched,PASS,2026-11-05
+UT-CCM-020,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,missing job type -> default,PASS,2026-11-05
+UT-CCM-021,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,original text kept as hint,PASS,2026-11-05
+UT-CCM-022,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,unknown company unresolved,PASS,2026-11-05
+UT-CCM-023,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,job type matched,PASS,2026-11-05
+UT-CCM-024,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,degree matched,PASS,2026-11-05
+UT-CCM-025,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,major matched,PASS,2026-11-05
+UT-CCM-026,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,skill matched,PASS,2026-11-05
+UT-CCM-027,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,language matched,PASS,2026-11-05
+UT-CCM-028,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,certificate matched,PASS,2026-11-05
+UT-CCM-029,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,"null issuer -> null id, no lookup",PASS,2026-11-05
+UT-CCM-030,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,education school uses school catalog,PASS,2026-11-05
+UT-CCM-031,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,state 'Hà Nội',PASS,2026-11-05
+UT-CCM-032,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,state 'Ha Noi',PASS,2026-11-05
+UT-CCM-033,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,state 'HN',PASS,2026-11-05
+UT-CCM-034,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,state 'TP. Hồ Chí Minh',PASS,2026-11-05
+UT-CCM-035,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,state 'TP.HCM',PASS,2026-11-05
+UT-CCM-036,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,state 'TPHCM',PASS,2026-11-05
+UT-CCM-037,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,state 'Sài Gòn',PASS,2026-11-05
+UT-CCM-038,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,state 'Thành phố Hồ Chí Minh',PASS,2026-11-05
+UT-CCM-039,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,state 'Lâm Đồng',PASS,2026-11-05
+UT-CCM-040,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,state 'Tỉnh Lâm Đồng',PASS,2026-11-05
+UT-CCM-041,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,state 'Hà Tĩnh',PASS,2026-11-05
+UT-CCM-042,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,state: Hà Nam no cross-match,PASS,2026-11-05
+UT-CCM-043,CvCatalogMatcherTest,pcms/recruitment,C. CV Autofill,Frontend,state: Hà Nội vs Hà Tĩnh no cross-match,PASS,2026-11-05
+UT-CPM-001,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,existing order preserved,PASS,2026-11-05
+UT-CPM-002,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,Carbon date -> m/Y,PASS,2026-11-05
+UT-CPM-003,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,string date -> m/Y,PASS,2026-11-05
+UT-CPM-004,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,salary kept,PASS,2026-11-05
+UT-CPM-005,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,false flag omitted,PASS,2026-11-05
+UT-CPM-006,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,true flag -> on,PASS,2026-11-05
+UT-CPM-007,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,currently -> on,PASS,2026-11-05
+UT-CPM-008,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,null description -> empty string,PASS,2026-11-05
+UT-CPM-009,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,nested language certificate kept with id,PASS,2026-11-05
+UT-CPM-010,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,nested certificate dates formatted,PASS,2026-11-05
+UT-CPM-011,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,experience fill row; currently -> to = current month,PASS,2026-11-05
+UT-CPM-012,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,certificate fill row,PASS,2026-11-05
+UT-CPM-013,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,sanitize whitelists keys and drops id,PASS,2026-11-05
+UT-CPM-014,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,sanitize: currently with empty to -> current month,PASS,2026-11-05
+UT-CPM-015,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,sanitize: unchecked currently removed,PASS,2026-11-05
+UT-CPM-016,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,missing lists empty required keys,PASS,2026-11-05
+UT-CPM-017,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,complete skill,PASS,2026-11-05
+UT-CPM-018,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,same company/title/start -> duplicate,PASS,2026-11-05
+UT-CPM-019,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,different start -> not duplicate,PASS,2026-11-05
+UT-CPM-020,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,unresolved id never duplicate,PASS,2026-11-05
+UT-CPM-021,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,skill id duplicate (string vs int),PASS,2026-11-05
+UT-CPM-022,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,existing ids kept first,PASS,2026-11-05
+UT-CPM-023,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,new row appended,PASS,2026-11-05
+UT-CPM-024,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,no incomplete rows,PASS,2026-11-05
+UT-CPM-025,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,duplicate skills skipped,PASS,2026-11-05
+UT-CPM-026,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,skipped count,PASS,2026-11-05
+UT-CPM-027,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,incomplete education reported,PASS,2026-11-05
+UT-CPM-028,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,sanitize: '' -> null (level included),PASS,2026-11-05
+UT-CPM-029,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,sanitize: level 7 clamped to 5,PASS,2026-11-05
+UT-CPM-030,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,sanitize: level 0 clamped to 1,PASS,2026-11-05
+UT-CPM-031,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,sanitize: junk level -> null,PASS,2026-11-05
+UT-CPM-032,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,sanitize: array values dropped,PASS,2026-11-05
+UT-CPM-033,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,missing() flags nulled required,PASS,2026-11-05
+UT-CPM-034,CvProfileMergerTest,pcms/recruitment,C. CV Autofill,Frontend,toFillRow level null stays null,PASS,2026-11-05
+UT-CAS-001,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,default provider openai,PASS,2026-11-05
+UT-CAS-002,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,default model gpt-4o-mini,PASS,2026-11-05
+UT-CAS-003,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,default endpoint,PASS,2026-11-05
+UT-CAS-004,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,shares trimmed crawl key by default,PASS,2026-11-05
+UT-CAS-005,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,enabled by default when a key exists,PASS,2026-11-05
+UT-CAS-006,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,default limit 5,PASS,2026-11-05
+UT-CAS-007,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,no key -> disabled,PASS,2026-11-05
+UT-CAS-008,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,disable switch off '0' -> enabled,PASS,2026-11-05
+UT-CAS-009,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,disable switch off 0 -> enabled,PASS,2026-11-05
+UT-CAS-010,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,disable switch off false -> enabled,PASS,2026-11-05
+UT-CAS-011,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,disable switch off NULL -> enabled,PASS,2026-11-05
+UT-CAS-012,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,"disable switch ""1"" -> disabled",PASS,2026-11-05
+UT-CAS-013,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,form saved untouched -> enabled,PASS,2026-11-05
+UT-CAS-014,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,form saved untouched -> crawl key,PASS,2026-11-05
+UT-CAS-015,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,own key when sharing is off,PASS,2026-11-05
+UT-CAS-016,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,deepseek ignores crawl key,PASS,2026-11-05
+UT-CAS-017,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,deepseek without own key -> disabled,PASS,2026-11-05
+UT-CAS-018,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,deepseek default endpoint,PASS,2026-11-05
+UT-CAS-019,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,deepseek default model,PASS,2026-11-05
+UT-CAS-020,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,deepseek with key enabled,PASS,2026-11-05
+UT-CAS-021,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,anthropic default endpoint,PASS,2026-11-05
+UT-CAS-022,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,anthropic default model,PASS,2026-11-05
+UT-CAS-023,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,custom without url -> no endpoint,PASS,2026-11-05
+UT-CAS-024,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,custom without url/model -> disabled,PASS,2026-11-05
+UT-CAS-025,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,trailing slash stripped,PASS,2026-11-05
+UT-CAS-026,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,custom with url+model+key enabled,PASS,2026-11-05
+UT-CAS-027,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,unknown provider -> openai,PASS,2026-11-05
+UT-CAS-028,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,explicit model trimmed and used,PASS,2026-11-05
+UT-CAS-029,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,limit from string,PASS,2026-11-05
+UT-CAS-030,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,bad limit 0 -> 5,PASS,2026-11-05
+UT-CAS-031,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,bad limit '-3' -> 5,PASS,2026-11-05
+UT-CAS-032,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,bad limit 'abc' -> 5,PASS,2026-11-05
+UT-CAS-033,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,bad limit '' -> 5,PASS,2026-11-05
+UT-CAS-034,CvAiSettingsTest,pcms/recruitment,C. CV Autofill,Cấu hình,array model ignored,PASS,2026-11-05
+UT-CVS-001,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,is_new 1,PASS,2026-11-05
+UT-CVS-002,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,is_new 0,PASS,2026-11-05
+UT-CVS-003,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,is_new true,PASS,2026-11-05
+UT-CVS-004,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,unverified with verify images is pending gpkd,PASS,2026-11-05
+UT-CVS-005,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,verified with verify images is not pending gpkd,PASS,2026-11-05
+UT-CVS-006,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,unverified without verify images is not pending gpkd,PASS,2026-11-05
+UT-CVS-007,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,new unverified without verify images is not pending gpkd,PASS,2026-11-05
+UT-CVS-008,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,verified company,PASS,2026-11-05
+UT-CVS-009,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,new unverified is pending,PASS,2026-11-05
+UT-CVS-010,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,unverified with license images is pending,PASS,2026-11-05
+UT-CVS-011,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,old unverified without images is rejected,PASS,2026-11-05
+UT-CVS-012,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,pending label,PASS,2026-11-05
+UT-CVS-013,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,verified label,PASS,2026-11-05
+UT-CVS-014,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,rejected label,PASS,2026-11-05
+UT-CVS-015,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,pending help,PASS,2026-11-05
+UT-CVS-016,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,verified help,PASS,2026-11-05
+UT-CVS-017,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,rejected help,PASS,2026-11-05
+UT-CVS-018,CompanyVerifyStatusTest,pcms/recruitment,D. NTD – Hồ sơ công ty,Frontend,managers are owner plus accepted contacts,PASS,2026-11-05
+UT-JPCA-001,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,zero remaining,PASS,2026-11-05
+UT-JPCA-002,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,positive remaining,PASS,2026-11-05
+UT-JPCA-003,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,null remaining,PASS,2026-11-05
+UT-JPCA-004,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,cannot create at zero,PASS,2026-11-05
+UT-JPCA-005,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,can create with credit,PASS,2026-11-05
+UT-JPCA-006,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,cannot create without company,PASS,2026-11-05
+UT-JPCA-007,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,"75 → 7,500,000",PASS,2026-11-05
+UT-JPCA-008,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,"7 → 700,000",PASS,2026-11-05
+UT-JPCA-009,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,empty prefix,PASS,2026-11-05
+UT-JPCA-010,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,zero prefix,PASS,2026-11-05
+UT-JPCA-011,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,stored 7500000 → prefix 75,PASS,2026-11-05
+UT-JPCA-012,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,stored 700000 → prefix 7,PASS,2026-11-05
+UT-JPCA-013,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,null stored,PASS,2026-11-05
+UT-JPCA-014,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,format 7500000,PASS,2026-11-05
+UT-JPCA-015,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,posted formatted,PASS,2026-11-05
+UT-JPCA-016,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,posted digits,PASS,2026-11-05
+UT-JPCA-017,JobPostCreditsAndSalaryTest,pcms/recruitment,D. NTD – Đăng tin,Frontend,posted empty,PASS,2026-11-05
+UT-EJD-001,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,empty range,PASS,2026-11-05
+UT-EJD-002,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,missing to ignored,PASS,2026-11-05
+UT-EJD-003,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,invalid format ignored,PASS,2026-11-05
+UT-EJD-004,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,impossible date ignored,PASS,2026-11-05
+UT-EJD-005,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,from > to ignored,PASS,2026-11-05
+UT-EJD-006,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,valid inclusive range,PASS,2026-11-05
+UT-EJD-007,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,expired wins over active status,PASS,2026-11-05
+UT-EJD-008,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,expired wins over stopped status,PASS,2026-11-05
+UT-EJD-009,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,stopped when not expired,PASS,2026-11-05
+UT-EJD-010,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,active with null expiry,PASS,2026-11-05
+UT-EJD-011,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,active with future expiry,PASS,2026-11-05
+UT-EJD-012,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,no expiry → no remaining days,PASS,2026-11-05
+UT-EJD-013,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,already expired → no remaining days,PASS,2026-11-05
+UT-EJD-014,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,future expiry remaining days,PASS,2026-11-05
+UT-EJD-015,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,emptyStats keys,PASS,2026-11-05
+UT-EJD-016,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,views_week is always 0,PASS,2026-11-05
+UT-EJD-017,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,parseView expiring,PASS,2026-11-05
+UT-EJD-018,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,parseView stopped,PASS,2026-11-05
+UT-EJD-019,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,parseView unknown ignored,PASS,2026-11-05
+UT-EJD-020,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,parseView empty ignored,PASS,2026-11-05
+UT-EJD-021,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,guest can open active job,PASS,2026-11-05
+UT-EJD-022,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,guest cannot open stopped job,PASS,2026-11-05
+UT-EJD-023,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,guest cannot open expired job,PASS,2026-11-05
+UT-EJD-024,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,owner can open stopped job,PASS,2026-11-05
+UT-EJD-025,EmployerJobDashboardTest,pcms/recruitment,D. NTD – Quản lý tin,Frontend,owner can open expired job,PASS,2026-11-05
+UT-EAP-001,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,parse viewed,PASS,2026-11-05
+UT-EAP-002,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,parse hired,PASS,2026-11-05
+UT-EAP-003,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,parse offered,PASS,2026-11-05
+UT-EAP-004,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,parse rejected writable,PASS,2026-11-05
+UT-EAP-005,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,parse unknown,PASS,2026-11-05
+UT-EAP-006,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,parse empty,PASS,2026-11-05
+UT-EAP-007,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,parse null,PASS,2026-11-05
+UT-EAP-008,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,normalize null → new,PASS,2026-11-05
+UT-EAP-009,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,normalize empty → new,PASS,2026-11-05
+UT-EAP-010,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,normalize rejected,PASS,2026-11-05
+UT-EAP-011,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,label rejected,PASS,2026-11-05
+UT-EAP-012,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,rejected not in dropdown map,PASS,2026-11-05
+UT-EAP-013,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,label hired,PASS,2026-11-05
+UT-EAP-014,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,label offered,PASS,2026-11-05
+UT-EAP-015,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,label default,PASS,2026-11-05
+UT-EAP-016,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,guest denied,PASS,2026-11-05
+UT-EAP-017,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,no job company,PASS,2026-11-05
+UT-EAP-018,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,wrong company,PASS,2026-11-05
+UT-EAP-019,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,accepted contact,PASS,2026-11-05
+UT-EAP-020,EmployerApplicantProfileTest,pcms/recruitment,D. NTD – Hồ sơ ứng viên,Frontend,string ids still match,PASS,2026-11-05
+UT-EP-001,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,null → active,PASS,2026-11-05
+UT-EP-002,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,empty → active,PASS,2026-11-05
+UT-EP-003,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,unknown → active,PASS,2026-11-05
+UT-EP-004,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,active,PASS,2026-11-05
+UT-EP-005,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,used,PASS,2026-11-05
+UT-EP-006,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,buy,PASS,2026-11-05
+UT-EP-007,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,active statuses,PASS,2026-11-05
+UT-EP-008,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,null view statuses,PASS,2026-11-05
+UT-EP-009,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,used statuses,PASS,2026-11-05
+UT-EP-010,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,buy order statuses,PASS,2026-11-05
+UT-EP-011,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,catalog empty extra → person,PASS,2026-11-05
+UT-EP-012,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,catalog posted company wins,PASS,2026-11-05
+UT-EP-013,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,catalog fallback company + normalize view,PASS,2026-11-05
+UT-EP-014,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,catalog person drops company,PASS,2026-11-05
+UT-EP-015,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,register company extraData,PASS,2026-11-05
+UT-EP-016,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,register person extraData,PASS,2026-11-05
+UT-EP-017,EmployerPackagesTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,register company without user company,PASS,2026-11-05
+UT-POS-001,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,label pending,PASS,2026-11-05
+UT-POS-002,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,label approved,PASS,2026-11-05
+UT-POS-003,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,label active,PASS,2026-11-05
+UT-POS-004,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,label expired,PASS,2026-11-05
+UT-POS-005,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,label cancelled,PASS,2026-11-05
+UT-POS-006,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,label rejected,PASS,2026-11-05
+UT-POS-007,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,company option keys,PASS,2026-11-05
+UT-POS-008,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,person option keys,PASS,2026-11-05
+UT-POS-009,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,active past expired_at → expired,PASS,2026-11-05
+UT-POS-010,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,active at expired_at → expired,PASS,2026-11-05
+UT-POS-011,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,active future expired_at,PASS,2026-11-05
+UT-POS-012,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,active null expired_at,PASS,2026-11-05
+UT-POS-013,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,approved ignores expired_at,PASS,2026-11-05
+UT-POS-014,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,approved off active tab,PASS,2026-11-05
+UT-POS-015,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,active in date on active tab,PASS,2026-11-05
+UT-POS-016,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,overdue active off active tab,PASS,2026-11-05
+UT-POS-017,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,pending off used,PASS,2026-11-05
+UT-POS-018,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,cancelled off used,PASS,2026-11-05
+UT-POS-019,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,rejected off used,PASS,2026-11-05
+UT-POS-020,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,expired on used,PASS,2026-11-05
+UT-POS-021,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,overdue active on used,PASS,2026-11-05
+UT-POS-022,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,in-date active off used,PASS,2026-11-05
+UT-POS-023,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,pending on buy,PASS,2026-11-05
+UT-POS-024,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,approved on buy,PASS,2026-11-05
+UT-POS-025,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,active off buy,PASS,2026-11-05
+UT-POS-026,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,activate start,PASS,2026-11-05
+UT-POS-027,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,activate end +30d,PASS,2026-11-05
+UT-POS-028,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,keep existing start,PASS,2026-11-05
+UT-POS-029,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,keep existing end,PASS,2026-11-05
+UT-POS-030,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,fill end from start,PASS,2026-11-05
+UT-POS-031,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,fill start from end,PASS,2026-11-05
+UT-POS-032,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,missing duration still activates,PASS,2026-11-05
+UT-POS-033,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,unlimited start,PASS,2026-11-05
+UT-POS-034,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,unlimited has no expired_at,PASS,2026-11-05
+UT-POS-035,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,person cannot fill activation dates,PASS,2026-11-05
+UT-POS-036,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,due to expire,PASS,2026-11-05
+UT-POS-037,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,not yet due,PASS,2026-11-05
+UT-POS-038,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,person never due,PASS,2026-11-05
+UT-POS-039,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,admin expired status,PASS,2026-11-05
+UT-POS-040,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,admin expired clamps future date,PASS,2026-11-05
+UT-POS-041,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,person approve credits,PASS,2026-11-05
+UT-POS-042,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,company approve skips job credits,PASS,2026-11-05
+UT-POS-043,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,company activate job credits,PASS,2026-11-05
+UT-POS-044,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,person activate no credits,PASS,2026-11-05
+UT-POS-045,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,approved → active grants,PASS,2026-11-05
+UT-POS-046,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,pending → active grants,PASS,2026-11-05
+UT-POS-047,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,already active no grant,PASS,2026-11-05
+UT-POS-048,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,stay approved no grant,PASS,2026-11-05
+UT-POS-049,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,person no job grant,PASS,2026-11-05
+UT-POS-050,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,approve adds get_profile,PASS,2026-11-05
+UT-POS-051,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,approve adds get_resume,PASS,2026-11-05
+UT-POS-052,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,approve does not add post_job,PASS,2026-11-05
+UT-POS-053,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,approve does not add renew_job,PASS,2026-11-05
+UT-POS-054,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,activate adds post_job,PASS,2026-11-05
+UT-POS-055,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,activate adds renew_job,PASS,2026-11-05
+UT-POS-056,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,activate does not add get_profile,PASS,2026-11-05
+UT-POS-057,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,used post,PASS,2026-11-05
+UT-POS-058,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,remaining post,PASS,2026-11-05
+UT-POS-059,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,remaining renew zero,PASS,2026-11-05
+UT-POS-060,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,consume post ok,PASS,2026-11-05
+UT-POS-061,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,used post after consume,PASS,2026-11-05
+UT-POS-062,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,consume renew empty,PASS,2026-11-05
+UT-POS-063,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,used renew unchanged,PASS,2026-11-05
+UT-POS-064,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,pick soonest expiry with remaining,PASS,2026-11-05
+UT-POS-065,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,pick none when empty,PASS,2026-11-05
+UT-POS-066,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,pick newest activation when expiry equal,PASS,2026-11-05
+UT-POS-067,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,remaining never negative,PASS,2026-11-05
+UT-POS-068,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,decrement company post,PASS,2026-11-05
+UT-POS-069,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,company post after decrement,PASS,2026-11-05
+UT-POS-070,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,no decrement at zero,PASS,2026-11-05
+UT-POS-071,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,company renew stays zero,PASS,2026-11-05
+UT-POS-072,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,pending is newly registered,PASS,2026-11-05
+UT-POS-073,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,approved is not new,PASS,2026-11-05
+UT-POS-074,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,active is not new,PASS,2026-11-05
+UT-POS-075,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,expired is not new,PASS,2026-11-05
+UT-POS-076,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,cancelled is not new,PASS,2026-11-05
+UT-POS-077,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,rejected is not new,PASS,2026-11-05
+UT-POS-078,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,emails without user,PASS,2026-11-05
+UT-POS-079,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,phones without user,PASS,2026-11-05
+UT-POS-080,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,unique emails include unactivated,PASS,2026-11-05
+UT-POS-081,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,phones with optional extension,PASS,2026-11-05
+UT-POS-082,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,join contacts,PASS,2026-11-05
+UT-POS-083,PackageOrderStatusTest,pcms/recruitment,E. NTD – Gói dịch vụ,Frontend,join empty contacts,PASS,2026-11-05
+UT-EM-001,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,no expiry → not due,PASS,2026-11-05
+UT-EM-002,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,future expiry → not due,PASS,2026-11-05
+UT-EM-003,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,"expired, never notified → due",PASS,2026-11-05
+UT-EM-004,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,expires exactly now → due,PASS,2026-11-05
+UT-EM-005,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,notified after expiry → not due,PASS,2026-11-05
+UT-EM-006,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,notified before renewed expiry → due,PASS,2026-11-05
+UT-EM-007,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,datetime string → d/m/Y,PASS,2026-11-05
+UT-EM-008,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,Carbon → d/m/Y,PASS,2026-11-05
+UT-EM-009,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,null date,PASS,2026-11-05
+UT-EM-010,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,empty date,PASS,2026-11-05
+UT-EM-011,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,garbage date,PASS,2026-11-05
+UT-EM-012,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,local → (+84),PASS,2026-11-05
+UT-EM-013,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,already intl unchanged,PASS,2026-11-05
+UT-EM-014,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,empty phone,PASS,2026-11-05
+UT-EM-015,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,"trim, lowercase, dedupe, drop invalid",PASS,2026-11-05
+UT-EM-016,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,empty lists,PASS,2026-11-05
+UT-EM-017,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,admin copy skips addresses already in employer list,PASS,2026-11-05
+UT-EM-018,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,admin list empty when fully covered by employer list,PASS,2026-11-05
+UT-EM-019,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,no cv,PASS,2026-11-05
+UT-EM-020,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,zero-byte cv,PASS,2026-11-05
+UT-EM-021,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,normal cv,PASS,2026-11-05
+UT-EM-022,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,exactly 10MB,PASS,2026-11-05
+UT-EM-023,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,over 10MB,PASS,2026-11-05
+UT-EM-024,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,posted: company,PASS,2026-11-05
+UT-EM-025,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,posted: job,PASS,2026-11-05
+UT-EM-026,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,posted: package,PASS,2026-11-05
+UT-EM-027,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,posted: posted_at,PASS,2026-11-05
+UT-EM-028,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,posted: expired_at,PASS,2026-11-05
+UT-EM-029,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,posted: job_url,PASS,2026-11-05
+UT-EM-030,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,posted: preheader,PASS,2026-11-05
+UT-EM-031,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,shared: assets,PASS,2026-11-05
+UT-EM-032,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,shared: default QR,PASS,2026-11-05
+UT-EM-033,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,shared: zalo url,PASS,2026-11-05
+UT-EM-034,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,shared: phone_intl,PASS,2026-11-05
+UT-EM-035,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,shared: sales name,PASS,2026-11-05
+UT-EM-036,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,asset host: assets,PASS,2026-11-05
+UT-EM-037,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,asset host: default QR,PASS,2026-11-05
+UT-EM-038,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,asset host: job_url keeps site URL,PASS,2026-11-05
+UT-EM-039,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,empty asset host falls back to site URL,PASS,2026-11-05
+UT-EM-040,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,posted: missing package stays null,PASS,2026-11-05
+UT-EM-041,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,posted: missing expiry stays null,PASS,2026-11-05
+UT-EM-042,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,expired: dashboard_url,PASS,2026-11-05
+UT-EM-043,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,expired: expired_at,PASS,2026-11-05
+UT-EM-044,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,expired: preheader,PASS,2026-11-05
+UT-EM-045,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,application: candidate,PASS,2026-11-05
+UT-EM-046,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,application: applied_at,PASS,2026-11-05
+UT-EM-047,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,application: has_cv,PASS,2026-11-05
+UT-EM-048,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,application: candidate_url,PASS,2026-11-05
+UT-EM-049,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,application: candidates_url,PASS,2026-11-05
+UT-EM-050,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,application: preheader,PASS,2026-11-05
+UT-EM-051,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,application: has_cv defaults false,PASS,2026-11-05
+UT-EM-052,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,package: package,PASS,2026-11-05
+UT-EM-053,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,package: preheader,PASS,2026-11-05
+UT-EM-054,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,shared: uploaded QR wins,PASS,2026-11-05
+UT-EM-055,EmployerMailerTest,pcms/recruitment,F. Email tự động,Frontend,unknown type throws,PASS,2026-11-05
+UT-BCI-001,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),null → UI,PASS,2026-11-05
+UT-BCI-002,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),ui → UI,PASS,2026-11-05
+UT-BCI-003,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),import no date,PASS,2026-11-05
+UT-BCI-004,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),import with date string,PASS,2026-11-05
+UT-BCI-005,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),strip leading 0,PASS,2026-11-05
+UT-BCI-006,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),already stripped,PASS,2026-11-05
+UT-BCI-007,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),phone strips spaces then leading 0,PASS,2026-11-05
+UT-BCI-008,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),phone null,PASS,2026-11-05
+UT-BCI-009,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),phone blank → null,PASS,2026-11-05
+UT-BCI-010,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),phone +84 stripped,PASS,2026-11-05
+UT-BCI-011,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),phone 84 prefix stripped,PASS,2026-11-05
+UT-BCI-012,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),phone parens/dashes stripped,PASS,2026-11-05
+UT-BCI-013,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),phone dots stripped,PASS,2026-11-05
+UT-BCI-014,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),phone too short → null,PASS,2026-11-05
+UT-BCI-015,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),phone letters → null,PASS,2026-11-05
+UT-BCI-016,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),unusable phone → no identity,PASS,2026-11-05
+UT-BCI-017,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),unusable phone + email → identity,PASS,2026-11-05
+UT-BCI-018,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),email lower,PASS,2026-11-05
+UT-BCI-019,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),email blank → null,PASS,2026-11-05
+UT-BCI-020,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),email null,PASS,2026-11-05
+UT-BCI-021,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),no identity,PASS,2026-11-05
+UT-BCI-022,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),email identity,PASS,2026-11-05
+UT-BCI-023,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),phone identity,PASS,2026-11-05
+UT-BCI-024,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),top-level phone identity,PASS,2026-11-05
+UT-BCI-025,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),blank contacts → no identity,PASS,2026-11-05
+UT-BCI-026,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),extractContacts from personal,PASS,2026-11-05
+UT-BCI-027,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),extractContacts top-level fallback,PASS,2026-11-05
+UT-BCI-028,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),extractContacts empty,PASS,2026-11-05
+UT-BCI-029,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),password from email local-part,PASS,2026-11-05
+UT-BCI-030,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),password prefers email over phone,PASS,2026-11-05
+UT-BCI-031,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),password from phone with leading 0,PASS,2026-11-05
+UT-BCI-032,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),password phone already has leading 0,PASS,2026-11-05
+UT-BCI-033,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),short email password is right-padded with 0 to 8 chars,PASS,2026-11-05
+UT-BCI-034,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),short email prefers phone-based password,PASS,2026-11-05
+UT-BCI-035,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),short email password meets min length,PASS,2026-11-05
+UT-BCI-036,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),keep non-empty,PASS,2026-11-05
+UT-BCI-037,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),fill empty,PASS,2026-11-05
+UT-BCI-038,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),fill missing,PASS,2026-11-05
+UT-BCI-039,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),fills has all sections,PASS,2026-11-05
+UT-BCI-040,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),one skill row,PASS,2026-11-05
+UT-BCI-041,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),skill_id kept,PASS,2026-11-05
+UT-BCI-042,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),no experiences,PASS,2026-11-05
+UT-BCI-043,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),"duplicate skill skipped, incomplete dropped, existing kept",PASS,2026-11-05
+UT-BCI-044,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),existing row first,PASS,2026-11-05
+UT-BCI-045,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),markImported sets source (merge),PASS,2026-11-05
+UT-BCI-046,BackendCvImporterTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),markImported sets imported_at,PASS,2026-11-05
+UT-ICBR-001,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),filename,PASS,2026-11-05
+UT-ICBR-002,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),status,PASS,2026-11-05
+UT-ICBR-003,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),empty reason,PASS,2026-11-05
+UT-ICBR-004,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),email,PASS,2026-11-05
+UT-ICBR-005,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),phone,PASS,2026-11-05
+UT-ICBR-006,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),date format,PASS,2026-11-05
+UT-ICBR-007,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),UTF-8 BOM,PASS,2026-11-05
+UT-ICBR-008,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),header,PASS,2026-11-05
+UT-ICBR-009,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),reason in body,PASS,2026-11-05
+UT-ICBR-010,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),email in body,PASS,2026-11-05
+UT-ICBR-011,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),phone in body,PASS,2026-11-05
+UT-ICBR-012,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),csv escapes leading =,PASS,2026-11-05
+UT-ICBR-013,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),csv escapes leading +,PASS,2026-11-05
+UT-ICBR-014,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),csv escapes leading @,PASS,2026-11-05
+UT-ICBR-015,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),csv escapes leading -,PASS,2026-11-05
+UT-ICBR-016,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),csv escapes leading tab,PASS,2026-11-05
+UT-ICBR-017,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),csv escapes leading CR,PASS,2026-11-05
+UT-ICBR-018,ImportCvBatchReportTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),csv leaves normal field,PASS,2026-11-05
+UT-ICQ-001,ImportCvQuotaTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),limit 60,PASS,2026-11-05
+UT-ICQ-002,ImportCvQuotaTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),unused → 60,PASS,2026-11-05
+UT-ICQ-003,ImportCvQuotaTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),full → 0,PASS,2026-11-05
+UT-ICQ-004,ImportCvQuotaTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),45 used → 15,PASS,2026-11-05
+UT-ICQ-005,ImportCvQuotaTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),overcount clamps to 0,PASS,2026-11-05
+UT-ICQ-006,ImportCvQuotaTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),message includes remaining 15,PASS,2026-11-05
+UT-ICQ-007,ImportCvQuotaTest,pcms/recruitment,Z. pcms-backend – Import CV,Backend (loại trừ),assertCanUpload exact remaining OK,PASS,2026-11-05
+Kịch bản test thủ công end-to-end – Frontend (trừ /pcms-backend),,,,,,,,,,,,,
+Cột nền vàng (K–N) là ô tester tự điền khi chạy. Trạng thái: Pass / Fail / Blocked / Not run. Dòng đầu tiên E2E-B06 đã có ví dụ cách điền.,,,,,,,,,,,,,
+,,,,,,,,,,,,,
+Mã TC,Flow,Tình huống,URL / Màn hình,Tiền điều kiện,Các bước,Dữ liệu test,Kết quả mong đợi,Ưu tiên,Unit test liên quan,Kết quả thực tế,Trạng thái,Bug ID,Ghi chú
+E2E-A01,1. Khách – Tìm & xem việc,Trang chủ hiển thị đầy đủ,/,Chưa đăng nhập,"1. Mở trang chủ
+2. Mở DevTools > Console",—,"Header, banner, khối việc làm, footer hiển thị; không có lỗi đỏ trong Console",P2,—,,Not run,,
+E2E-A02,1. Khách – Tìm & xem việc,Tìm việc theo từ khoá + địa phương,/cong-viec,Có ít nhất 3 tin đang hiển thị,"1. Nhập từ khoá
+2. Chọn tỉnh/thành
+3. Bấm Tìm","Từ khoá: ""kế toán""; Tỉnh: Hà Nội",Chỉ hiện tin khớp từ khoá và địa phương; có phân trang; không trùng tin,P1,—,,Not run,,
+E2E-A03,1. Khách – Tìm & xem việc,Tìm kiếm không có kết quả,/cong-viec,—,Nhập từ khoá vô nghĩa và tìm,"""zzqqxx123""","Hiển thị thông báo không có kết quả, không lỗi trang",P3,—,,Not run,,
+E2E-A04,1. Khách – Tìm & xem việc,Xem chi tiết tin đang hiển thị,/cong-viec/:slug,Tin còn hạn,Mở 1 tin từ danh sách,—,"Hiện tên việc, công ty, lương, phúc lợi, hạn nộp, nút ""Ứng tuyển ngay""",P1,EmployerJobDashboardTest: guest can open active job,,Not run,,
+E2E-A05,1. Khách – Tìm & xem việc,Khách mở tin đã dừng,/cong-viec/:slug,Có tin NTD đã dừng,Mở URL tin đã dừng khi chưa đăng nhập,—,Khách KHÔNG xem được nội dung tin (404/thông báo),P1,EmployerJobDashboardTest: guest cannot open stopped job,,Not run,,
+E2E-A06,1. Khách – Tìm & xem việc,Khách mở tin đã hết hạn,/cong-viec/:slug,Có tin đã quá hạn,Mở URL tin hết hạn khi chưa đăng nhập,—,Khách KHÔNG xem được nội dung tin,P1,EmployerJobDashboardTest: guest cannot open expired job,,Not run,,
+E2E-A07,1. Khách – Tìm & xem việc,Trang công ty công khai,/doanh-nghiep/:slug,—,Mở trang công ty từ chi tiết tin,—,"Hiện logo, ảnh bìa, giới thiệu, danh sách việc đang mở",P2,—,,Not run,,
+E2E-A08,1. Khách – Tìm & xem việc,Ngành nghề / địa phương / bài viết,"/nganh-nghe, /dia-phuong, /tin-tuc",—,Lần lượt mở từng trang và click 1 mục,—,"Danh sách đúng, link chi tiết hoạt động",P3,—,,Not run,,
+E2E-A09,1. Khách – Tìm & xem việc,Trang 404,/trang-khong-ton-tai,—,Nhập URL sai,—,"Hiện trang 404 thân thiện, có link về trang chủ",P3,—,,Not run,,
+E2E-B01,2. Đăng nhập / Đăng ký trong popup,Khách bấm Ứng tuyển ngay,/cong-viec/:slug,Chưa đăng nhập,"Bấm ""Ứng tuyển ngay""",—,"Mở popup ""Đăng nhập hoặc Đăng ký"": ô email, Tiếp tục, Google, Facebook, link ""Đăng nhập bằng số điện thoại""; KHÔNG chuyển trang",P1,ApplyStartStepTest: guest -> entry,,Not run,,
+E2E-B02,2. Đăng nhập / Đăng ký trong popup,Email sai định dạng,Popup đăng nhập,—,Nhập email sai rồi bấm Tiếp tục,"""abc@"", ""abc@a.b"", ""abc""","Báo lỗi định dạng, không gửi request đi tiếp",P2,EmailAuthFlowTest: normalize invalid / too short domain,,Not run,,
+E2E-B03,2. Đăng nhập / Đăng ký trong popup,Email viết hoa + khoảng trắng,Popup đăng nhập,Đã có tài khoản test@x.com,Nhập email có chữ hoa và dấu cách đầu/cuối,"""  Test@X.com ""","Hệ thống nhận ra tài khoản cũ (chuẩn hoá về chữ thường, bỏ khoảng trắng)",P2,EmailAuthFlowTest: normalize lower trim,,Not run,,
+E2E-B04,2. Đăng nhập / Đăng ký trong popup,Email mới → form tạo tài khoản,Popup đăng ký,Email chưa tồn tại,"1. Nhập email mới → Tiếp tục
+2. Kiểm tra form",email mới bất kỳ,"Form có Họ và tên*, SĐT (tuỳ chọn), Mật khẩu*, ô đồng ý điều khoản; bỏ trống trường * thì báo lỗi",P1,EmailAuthFlowTest: classify new,,Not run,,
+E2E-B05,2. Đăng nhập / Đăng ký trong popup,Tách họ tên theo khoảng trắng cuối,Popup đăng ký → hồ sơ,—,"1. Đăng ký với họ tên nhiều từ
+2. Vào hồ sơ kiểm tra Họ / Tên","""Nguyễn Văn An""; ""An""","Họ = ""Nguyễn Văn"", Tên = ""An"". Nhập 1 từ: Tên = ""An"", Họ trống",P2,EmailAuthFlowTest: split last space / single token,,Not run,,
+E2E-B06,2. Đăng nhập / Đăng ký trong popup,OTP email đúng → vào popup ứng tuyển,Popup OTP,Đã gửi form đăng ký,"1. Mở hộp thư lấy mã 6 số
+2. Nhập mã",Mã trong email,"Đăng nhập thành công, mở popup ""Ứng tuyển vị trí này"" ngay trên trang tin",P1,EmailAuthFlowTest: right code,"Nhận mã sau ~10 giây, nhập đúng → mở popup ứng tuyển",Pass,,Ví dụ – xoá khi chạy thật
+E2E-B07,2. Đăng nhập / Đăng ký trong popup,OTP sai và bị khoá sau 5 lần,Popup OTP,Đã nhận mã,"Nhập mã sai 5 lần, lần 6 nhập mã đúng","""000000"" x5","Mỗi lần sai báo lỗi; sau lần 5 bị khoá, mã đúng cũng bị từ chối, phải gửi lại mã",P1,EmailAuthFlowTest: lock after 5; PhoneAuthFlowTest: correct code after lock is rejected,,Not run,,
+E2E-B08,2. Đăng nhập / Đăng ký trong popup,Gửi lại mã quá sớm,Popup OTP,Vừa nhận mã,"Bấm ""Gửi lại mã"" ngay lập tức, sau đó chờ hết đồng hồ rồi bấm lại",—,Lần đầu bị chặn/ẩn nút; khi hết thời gian chờ thì gửi lại được và mã cũ không dùng được,P2,EmailAuthFlowTest: resend spacing; PhoneAuthFlowTest: resend allowed after 60s,,Not run,,
+E2E-B09,2. Đăng nhập / Đăng ký trong popup,Email đã có mật khẩu,Popup mật khẩu,Tài khoản có mật khẩu,"1. Nhập email → Tiếp tục
+2. Nhập mật khẩu sai, rồi đúng",—,"Hiện bước nhập mật khẩu; sai báo lỗi; đúng → popup ứng tuyển. Có link ""Đăng nhập bằng mã OTP""",P1,EmailAuthFlowTest: classify password,,Not run,,
+E2E-B10,2. Đăng nhập / Đăng ký trong popup,SĐT nhập nhiều định dạng,Popup SĐT,Đã có tài khoản SĐT 0901234567,Thử lần lượt từng cách nhập,0901 234 567 / +84901234567 / 84901234567 / 090-123-4567,Tất cả đều nhận đúng cùng 1 tài khoản,P1,PhoneAuthFlowTest: leading 0 / +84 / 84 / dashes stripped,,Not run,,
+E2E-B11,2. Đăng nhập / Đăng ký trong popup,SĐT không hợp lệ,Popup SĐT,—,Nhập SĐT sai và bấm Tiếp tục,"""0901"", ""09abc12345"", ""00901234567"", để trống","Báo lỗi SĐT không hợp lệ, không gửi SMS",P2,PhoneAuthFlowTest: too short / letters / double zero / empty -> null,,Not run,,
+E2E-B12,2. Đăng nhập / Đăng ký trong popup,"OTP SMS 6 ô, hết hạn",Popup OTP SMS,—,"1. Nhận mã
+2. Chờ quá thời gian hiệu lực (2 phút)
+3. Nhập mã cũ",—,"Có 6 ô nhập; mã hết hạn bị từ chối; link ""Gửi lại mã"" hiện khi hết đồng hồ",P2,PhoneAuthFlowTest: code expires after validSeconds,,Not run,,
+E2E-B13,2. Đăng nhập / Đăng ký trong popup,Giới hạn 5 lần gửi SMS / giờ,Popup OTP SMS,—,Gửi lại mã đủ 6 lần trong 1 giờ (chờ đủ giãn cách giữa các lần),—,Lần thứ 6 bị từ chối với thông báo rõ ràng,P3,PhoneAuthFlowTest: 5 sends per hour cap,,Not run,,
+E2E-B14,2. Đăng nhập / Đăng ký trong popup,Đăng nhập Google quay về đúng tin,Popup → Google,Có tài khoản Google test,"Bấm Google, đăng nhập xong",—,Quay về đúng URL tin và tự mở popup ứng tuyển,P1,—,,Not run,,
+E2E-B15,2. Đăng nhập / Đăng ký trong popup,Đăng nhập Facebook quay về đúng tin,Popup → Facebook,Có tài khoản Facebook test,"Bấm Facebook, đăng nhập xong",—,Như B14,P2,—,,Not run,,
+E2E-B16,2. Đăng nhập / Đăng ký trong popup,Trang đăng nhập/đăng ký riêng vẫn chạy,"/dang-nhap-dang-ky, /quen-mat-khau, /kich-hoat-tai-khoan",—,"Đăng ký qua trang riêng, kích hoạt bằng link email, thử quên mật khẩu",—,Các trang cũ hoạt động bình thường; email kích hoạt là dạng link (không phải OTP),P2,—,,Not run,,
+E2E-C01,3. Ứng tuyển,Đã đăng nhập nhưng chưa xác minh liên hệ,/cong-viec/:slug,Tài khoản có email & SĐT đều chưa xác minh,Bấm Ứng tuyển ngay,—,Chuyển sang bước xác minh SĐT trước khi ứng tuyển,P1,"ApplyStartStepTest: logged in, no verified contact -> phone; JobApplyEligibilityTest",,Not run,,
+E2E-C02,3. Ứng tuyển,Đã xác minh email HOẶC SĐT,/cong-viec/:slug,Chỉ email đã xác minh (lặp lại với chỉ SĐT),Bấm Ứng tuyển ngay,—,Mở thẳng popup ứng tuyển,P1,JobApplyEligibilityTest: verified email only / phone only,,Not run,,
+E2E-C03,3. Ứng tuyển,Chưa có CV → bắt buộc upload,Popup ứng tuyển,Tài khoản chưa có CV,Bấm Nộp mà không chọn file,—,Báo lỗi bắt buộc tải CV,P1,"ApplyStartStepTest: no CV, new apply -> upload required",,Not run,,
+E2E-C04,3. Ứng tuyển,Kiểm tra định dạng & dung lượng CV,Popup ứng tuyển,—,Upload lần lượt từng file,PDF 5MB; PDF 5.1MB; CV.PDF (đuôi hoa); .docx; .doc; .exe; file không đuôi,"5MB, .PDF, .docx, .doc: OK. >5MB, .exe, không đuôi: bị từ chối kèm thông báo",P1,ApplyStartStepTest: 5MB pdf ok / over 5MB rejected / exe rejected ...,,Not run,,
+E2E-C05,3. Ứng tuyển,Thư xin việc theo cấu hình tin,Popup ứng tuyển,"Tin A bật yêu cầu thư, tin B không",Mở popup ở 2 tin,—,Tin A có ô thư xin việc; tin B không có,P2,—,,Not run,,
+E2E-C06,3. Ứng tuyển,Ứng tuyển thành công,Popup ứng tuyển → thành công,Đủ điều kiện,"Chọn CV, bấm Nộp",—,"Popup thành công; NTD + admin nhận email ""Ứng viên mới"" có đính kèm CV",P1,EmployerMailerTest,,Not run,,
+E2E-C07,3. Ứng tuyển,Đã ứng tuyển → chế độ sửa,/cong-viec/:slug,Đã nộp hồ sơ tin này,"Bấm lại nút ứng tuyển, sửa thư rồi lưu",—,"Popup mở ở chế độ sửa, thư cũ điền sẵn, giữ CV cũ; KHÔNG gửi lại email ứng viên mới",P1,ApplyStartStepTest: already applied -> edit / edit keeps existing applyment CV,,Not run,,
+E2E-C08,3. Ứng tuyển,NTD tự ứng tuyển tin của mình,/cong-viec/:slug,Đăng nhập bằng tài khoản chủ tin,Bấm Ứng tuyển ngay,—,"Báo lỗi, không cho ứng tuyển",P2,ApplyStartStepTest: owner -> error,,Not run,,
+E2E-C09,3. Ứng tuyển,Ứng tuyển tin vừa hết hạn,/cong-viec/:slug,"Mở trang tin trước khi hết hạn, chờ tin hết hạn (hoặc nhờ dev chỉnh ngày)",Bấm Ứng tuyển ngay,—,Báo lỗi tin đã hết hạn (cả khách lẫn user),P2,ApplyStartStepTest: expired job (guest/user) -> error,,Not run,,
+E2E-D01,4. Ứng viên – Hồ sơ & CV Autofill,Cập nhật hồ sơ thủ công,/ung-vien/:slug (chủ hồ sơ),Đăng nhập ứng viên,"Sửa thông tin cá nhân, thêm học vấn, kinh nghiệm, kỹ năng, ngôn ngữ",—,"Lưu thành công, tải lại trang dữ liệu vẫn còn",P1,—,,Not run,,
+E2E-D02,4. Ứng viên – Hồ sơ & CV Autofill,Tự điền từ CV PDF,Modal CV Autofill,Có file CV PDF thật,Upload CV PDF để tự điền,"CV PDF có tên, chức danh, kinh nghiệm","Modal hiện đúng họ tên, chức danh và các mục kinh nghiệm/học vấn đọc được",P1,CvTextExtractorTest: pdf; CvAiParserTest,,Not run,,
+E2E-D03,4. Ứng viên – Hồ sơ & CV Autofill,Tự điền từ CV DOCX,Modal CV Autofill,—,Upload CV .docx,—,"Nội dung đọc đúng, xuống dòng hợp lý, không lỗi ký tự đặc biệt (&amp; …)",P2,CvTextExtractorTest: docx,,Not run,,
+E2E-D04,4. Ứng viên – Hồ sơ & CV Autofill,File không hỗ trợ cho autofill,Modal CV Autofill,—,Upload .doc và .txt,—,Bị từ chối với thông báo rõ ràng,P2,CvTextExtractorTest: .doc / .txt rejected,,Not run,,
+E2E-D05,4. Ứng viên – Hồ sơ & CV Autofill,Thu gọn / mở rộng mục,Modal CV Autofill,Modal có dữ liệu,Click tiêu đề mục; dùng Tab + Enter/Space trên bàn phím,—,Mục có dữ liệu mở sẵn; thu/mở được bằng chuột và bàn phím,P2,—,,Not run,,
+E2E-D06,4. Ứng viên – Hồ sơ & CV Autofill,Bỏ chọn dòng & dòng tổng kết,Modal CV Autofill,Có ≥ 2 kinh nghiệm,Bỏ tick 1 kinh nghiệm,—,"Dòng bị bỏ chọn mờ đi, không bắt buộc nhập; footer ""Bạn đã chọn X kinh nghiệm làm việc, Y học vấn…"" đếm đúng (không tính thông tin cá nhân)",P1,—,,Not run,,
+E2E-D07,4. Ứng viên – Hồ sơ & CV Autofill,Thiếu trường bắt buộc,Modal CV Autofill,—,Xoá trường bắt buộc của 1 dòng đang tick,—,"Nút ""Áp dụng"" bị vô hiệu hoá cho tới khi điền đủ",P1,—,,Not run,,
+E2E-D08,4. Ứng viên – Hồ sơ & CV Autofill,Áp dụng vào hồ sơ,Modal → hồ sơ,Hồ sơ đã có sẵn dữ liệu cũ,Bấm Áp dụng,—,"Dữ liệu cũ giữ nguyên thứ tự, dữ liệu mới thêm vào; ngày dạng tháng/năm; lương không bị mất",P1,CvProfileMergerTest,,Not run,,
+E2E-D09,4. Ứng viên – Hồ sơ & CV Autofill,So khớp danh mục,Modal CV Autofill,"CV có ""Công ty CP ABC"", kỹ năng C++, C#","Kiểm tra công ty, kỹ năng được chọn sẵn",—,"Khớp đúng danh mục, không phân biệt dấu; C++ / C# không bị cắt ký tự",P2,CvCatalogMatcherTest,,Not run,,
+E2E-D10,4. Ứng viên – Hồ sơ & CV Autofill,Giới hạn lượt phân tích CV,Modal CV Autofill,—,Phân tích CV liên tục nhiều lần,—,"Vượt giới hạn (mặc định 5 – hỏi dev đơn vị tính) thì có thông báo, không treo",P3,CvAiSettingsTest: default limit 5,,Not run,,
+E2E-D11,4. Ứng viên – Hồ sơ & CV Autofill,Modal trên điện thoại,Modal CV Autofill @375px,—,Mở modal ở chế độ mobile (DevTools),—,"Thông tin cá nhân 1 cột, cuộn được; Select2 và chọn ngày hoạt động",P2,—,,Not run,,
+E2E-D12,4. Ứng viên – Hồ sơ & CV Autofill,Xem / tải CV,"/xem-cv/:slug, /tai-cv/:slug, /tai-cv-goc/:slug",—,"Mở từng link khi là chủ hồ sơ, rồi khi là khách",—,Chủ hồ sơ xem/tải được; khách không tải được CV gốc của người khác,P1,—,,Not run,,
+E2E-E01,5. Nhà tuyển dụng,Đăng ký nhà tuyển dụng,/tro-thanh-nha-tuyen-dung,Chưa đăng nhập,Điền form đăng ký NTD,—,Tạo tài khoản + công ty; vào được khu vực quản lý,P1,—,,Not run,,
+E2E-E02,5. Nhà tuyển dụng,Sửa hồ sơ công ty,/doanh-nghiep/:slug?tab=profile,Đăng nhập NTD,"Sửa thông tin cơ bản, logo (có cắt ảnh), ảnh bìa",—,Mỗi tab lưu riêng thành công; trang công ty công khai cập nhật,P1,—,,Not run,,
+E2E-E03,5. Nhà tuyển dụng,Upload giấy phép kinh doanh (GPKD),/doanh-nghiep/:slug?tab=profile,Công ty chưa xác minh,"Upload 1 ảnh GPKD ở đầu tab Thông tin cơ bản, bấm Lưu riêng",Ảnh JPG,"Lưu thành công; trạng thái ""chờ duyệt""; công ty KHÔNG tự chuyển thành đã xác minh",P1,CompanyVerifyStatusTest,,Not run,,
+E2E-E04,5. Nhà tuyển dụng,Đăng tin khi hết / còn credit,Form đăng tin,"Công ty có 0 credit, sau đó 1 credit",Thử đăng tin ở 2 trạng thái,—,"0 credit: không cho đăng, có thông báo; 1 credit: đăng được và credit còn 0",P1,JobPostCreditsAndSalaryTest: cannot create at zero / can create with credit,,Not run,,
+E2E-E05,5. Nhà tuyển dụng,Nhập lương,Form đăng tin,—,"Nhập mức lương và lưu, mở lại để sửa","""75""; ""7""","Hiển thị 7,500,000 và 700,000; khi mở sửa hiện lại đúng 75 / 7",P2,"JobPostCreditsAndSalaryTest: 75 → 7,500,000",,Not run,,
+E2E-E06,5. Nhà tuyển dụng,Email đăng tin thành công,Hộp thư NTD + admin,Đăng tin thành công,Kiểm tra email,—,"NTD và admin mỗi người nhận 1 email ""Đăng tin thành công"" đúng thông tin tin",P2,EmployerMailerTest,,Not run,,
+E2E-E07,5. Nhà tuyển dụng,Bảng quản lý tin – lọc ngày,/doanh-nghiep/:slug (dashboard),Có tin ở nhiều ngày,Lọc từ–đến; thử từ > đến; ngày không tồn tại (31/02),—,Lọc bao gồm cả 2 đầu; khoảng sai bị bỏ qua (không lỗi trang),P2,EmployerJobDashboardTest: valid inclusive range / from > to ignored,,Not run,,
+E2E-E08,5. Nhà tuyển dụng,Trạng thái tin & số ngày còn lại,Dashboard,"Có tin còn hạn, sắp hết hạn, đã dừng, đã hết hạn","Xem cột trạng thái, chuyển các tab lọc, phân trang",—,"Tin hết hạn luôn hiện ""Hết hạn"" kể cả đã dừng; số ngày còn lại đúng; chủ tin vẫn mở được tin đã dừng/hết hạn",P1,EmployerJobDashboardTest,,Not run,,
+E2E-E09,5. Nhà tuyển dụng,Mở hồ sơ ứng viên,?tab=candidates → /ho-so-ung-vien/:id,Tin có ứng viên,Bấm Xem hồ sơ / tên / avatar,—,"Mở trang hồ sơ ứng viên mới (giao diện CRM), có file đính kèm",P1,EmployerApplicantProfileTest,,Not run,,
+E2E-E10,5. Nhà tuyển dụng,Đổi trạng thái ứng viên,/ho-so-ung-vien/:id,—,Đổi lần lượt: Đã xem → Mời/Offer → Đã tuyển; thử Từ chối; tải lại trang,—,"Trạng thái lưu lại sau reload; nhãn tiếng Việt đúng; ứng viên mới mặc định ""Mới""",P1,EmployerApplicantProfileTest: parse/label,,Not run,,
+E2E-E11,5. Nhà tuyển dụng,Quyền xem hồ sơ ứng viên,/ho-so-ung-vien/:id,Có NTD công ty A và B,Mở cùng URL khi: chưa đăng nhập / NTD công ty B / NTD công ty A,—,Khách → 404; công ty khác → bị chặn; đúng công ty → xem được,P1,EmployerApplicantProfileTest: guest denied / wrong company,,Not run,,
+E2E-F01,6. NTD – Gói dịch vụ,Các tab gói,Trang gói của công ty,Đăng nhập NTD,Chuyển tab Đang sử dụng / Đã sử dụng / Mua gói; sửa tham số view thành giá trị lạ,view=abc,Mỗi tab đúng danh sách; view lạ quay về Đang sử dụng,P2,EmployerPackagesTest,,Not run,,
+E2E-F02,6. NTD – Gói dịch vụ,Đăng ký mua gói,Tab Mua gói,—,"Bấm ""Đăng ký ngay"" 1 gói",—,"Đơn mới ""Chờ xử lý"" ở bảng đơn tab Mua gói; admin + NTD nhận email đăng ký gói",P1,PackageOrderStatusTest: pending on buy; EmployerMailerTest,,Not run,,
+E2E-F03,6. NTD – Gói dịch vụ,Kích hoạt gói đã duyệt,Tab Đang sử dụng,Admin đã duyệt đơn (nhờ dev/admin),Bấm Kích hoạt,Gói 30 ngày,"Trạng thái ""Đang hoạt động""; ngày bắt đầu = hôm nay, kết thúc = +30 ngày; credit đăng tin/làm mới tăng",P1,PackageOrderStatusTest: activate start / end +30d / activate adds post_job,,Not run,,
+E2E-F04,6. NTD – Gói dịch vụ,Credit khi duyệt vs khi kích hoạt,Trang gói + đăng tin,Ghi lại số credit trước,So sánh credit sau khi duyệt và sau khi kích hoạt,—,"Duyệt: cộng lượt xem hồ sơ/CV, CHƯA cộng lượt đăng tin; Kích hoạt: cộng lượt đăng tin & làm mới",P2,PackageOrderStatusTest: approve adds get_profile / approve does not add post_job,,Not run,,
+E2E-F05,6. NTD – Gói dịch vụ,Gói hết hạn / huỷ / từ chối,Tab Đã sử dụng,"Có đơn hết hạn, huỷ, từ chối",Mở tab Đã sử dụng,—,Cả 3 loại nằm ở Đã sử dụng với nhãn Hết hạn / Đã huỷ / Đã từ chối; không còn ở Đang sử dụng,P2,PackageOrderStatusTest: expired on used / cancelled off used,,Not run,,
+E2E-F06,6. NTD – Gói dịch vụ,Email tin hết hạn chỉ gửi 1 lần,Hộp thư NTD,Có tin vừa hết hạn,Chờ job định kỳ chạy 2 lần (hoặc nhờ dev chạy),—,"NTD nhận đúng 1 email ""Tin hết hạn""; gia hạn rồi hết hạn lại thì nhận thêm 1 email",P2,"EmployerMailerTest: expired, never notified → due / notified after expiry → not due",,Not run,,
+E2E-G01,7. Phi chức năng,Responsive,Các trang chính,—,"Kiểm tra ở 375px, 768px, 1280px",—,Không tràn ngang; header/footer mobile đúng thiết kế; nút bấm đủ lớn,P2,—,,Not run,,
+E2E-G02,7. Phi chức năng,Trình duyệt,Các flow P1,—,"Chạy lại flow P1 trên Chrome, Safari, Firefox",—,Hoạt động như nhau,P2,—,,Not run,,
+E2E-G03,7. Phi chức năng,Song ngữ VI / EN,/en/...,—,"Chạy B01, C06, D02 dưới /en",—,"Chuỗi hiển thị tiếng Anh; chỗ chưa dịch thì hiện tiếng Việt, không hiện mã key",P2,—,,Not run,,
+E2E-G04,7. Phi chức năng,Truy cập trái phép bằng đổi ID trên URL,"/ho-so-ung-vien/:id, /tai-cv-goc/:slug",Có 2 tài khoản,"Đăng nhập tài khoản A, thay ID/slug của B vào URL",—,Không xem/tải được dữ liệu của người khác,P1,—,,Not run,,
+E2E-G05,7. Phi chức năng,Tốc độ tải trang,"/, /cong-viec",—,Đo bằng DevTools > Network / Lighthouse,—,Ghi lại thời gian tải và điểm Lighthouse; báo cáo nếu > 3 giây,P3,—,,Not run,,
+E2E-G06,7. Phi chức năng,Giao diện email,"Gmail, Outlook",Đã nhận 4 loại email NTD,"Mở email trên Gmail web, Gmail mobile, Outlook",—,"Bố cục 600px không vỡ; ảnh, nút Zalo, thông tin hỗ trợ hiển thị đúng",P3,EmployerMailerTest,,Not run,,
+,,,,,,,,,,,,,
+,Tổng hợp trạng thái,,,,,,,,,,,,
+,Pass,,,,,,,,,,,,
+,Fail,,,,,,,,,,,,
+,Blocked,,,,,,,,,,,,
+,Not run,,,,,,,,,,,,
+,Tổng,,,,,,,,,,,,
+,% Pass,,,,,,,,,,,,
+Lộ trình 8 tuần thực hành QA trên hệ thống PeopleHays (tháng 6 → hết tháng 7),,,,,
+"Mục tiêu: biến 2 tháng tiếp theo thành kinh nghiệm thật, có sản phẩm cụ thể để trình bày khi phỏng vấn.",,,,,
+,,,,,
+Tuần,Trọng tâm,Việc cần làm,Kỹ thuật / kỹ năng học được,Sản phẩm bàn giao,Tiêu chí đạt
+1,Làm quen hệ thống & môi trường,"• Đọc CLAUDE.md và các spec trong docs/superpowers/specs
+• Cài và chạy site local (php artisan serve)
+• Chạy 19 suite unit test, đối chiếu với sheet Unit_Tests
+• Tự vẽ sơ đồ 3 vai trò: Khách – Ứng viên – Nhà tuyển dụng","Đọc tài liệu yêu cầu, hiểu kiến trúc web (frontend/backend/DB), dùng terminal cơ bản",Sơ đồ flow tự vẽ (giấy hoặc draw.io); báo cáo chạy unit test,Giải thích được 5 flow chính mà không cần nhìn tài liệu
+2,Flow 1–2: Khách & Đăng nhập/Đăng ký,"• Chạy E2E-A01 → B16
+• Thiết kế thêm case bằng phân vùng tương đương & giá trị biên (email, SĐT, OTP)
+• Ghi bug theo mẫu Bug_Template","Phân vùng tương đương, giá trị biên, viết bug report rõ ràng, DevTools Console/Network",Kết quả chạy test + ≥ 5 test case tự bổ sung + bug report (nếu có),"Mỗi bug có bước tái hiện, ảnh/video, môi trường"
+3,Flow 3–4: Ứng tuyển & CV Autofill,"• Chạy E2E-C01 → D12
+• Chuẩn bị bộ file test: PDF 4.9/5/5.1MB, .docx, .doc, .exe, file không đuôi
+• Test accessibility bàn phím trên modal","Test upload file, chuẩn bị test data, test bàn phím",Bộ test data có tên rõ ràng; kết quả chạy,Không bỏ sót trường hợp biên nào của upload
+4,Flow 5: Nhà tuyển dụng,"• Chạy E2E-E01 → E11
+• Vẽ bảng quyết định (decision table) cho quyền xem hồ sơ ứng viên
+• Test phân quyền bằng 2 tài khoản công ty","Decision table, test phân quyền, test với nhiều vai trò",Decision table + kết quả chạy,Phân biệt được lỗi chức năng và lỗi phân quyền
+5,Flow 6: Gói dịch vụ & trạng thái đơn,"• Vẽ sơ đồ chuyển trạng thái: Chờ xử lý → Đã duyệt → Đang hoạt động → Hết hạn (+ Huỷ / Từ chối)
+• Chạy E2E-F01 → F06
+• Đối chiếu số credit trước/sau từng bước","State transition testing, kiểm tra dữ liệu (credit), phối hợp với admin/dev để chuẩn bị dữ liệu",Sơ đồ trạng thái + bảng đối chiếu credit,Mỗi mũi tên trên sơ đồ có ít nhất 1 test case
+6,Phi chức năng,"• Chạy E2E-G01 → G06
+• Đo Lighthouse các trang chính
+• Kiểm tra email trên Gmail/Outlook","Responsive, cross-browser, i18n, bảo mật cơ bản (IDOR), hiệu năng cơ bản",Báo cáo phi chức năng có số liệu,"Có số đo cụ thể, không chỉ nhận xét cảm tính"
+7,Regression & tự động hoá nhập môn,"• Chạy lại toàn bộ case P1 (regression)
+• Học đọc 1–2 file unit test PHP, cùng dev viết thêm 1 case
+• (Tuỳ chọn) Tự động hoá 3 flow P1 bằng Playwright","Regression testing, đọc code test, nhập môn automation",Kết quả regression; 1 case unit test mới hoặc 3 script Playwright,"Script chạy được lặp lại, có README hướng dẫn"
+8,Tổng kết & báo cáo,"• Viết Test Summary Report: số case, % pass, bug theo mức độ, rủi ro còn lại
+• Demo cho người hướng dẫn
+• Cập nhật CV bằng những việc ĐÃ làm thật","Viết báo cáo test, trình bày kết quả","Test Summary Report + portfolio (test case, bug report, sơ đồ)",Trả lời được câu hỏi phỏng vấn dựa trên ví dụ thật từ dự án
+,,,,,
+Lưu ý khi ghi vào CV:,,,,,
+"• Ghi đúng thời gian thực tế (5 tháng trước + 2 tháng thực hành = 7 tháng) và mô tả cụ thể việc đã làm: số test case đã viết/chạy, số bug đã tìm, các kỹ thuật đã dùng.",,,,,
+"• Không ghi những việc chưa làm – nhà tuyển dụng QA thường hỏi sâu về bug cụ thể, kỹ thuật thiết kế test và công cụ.",,,,,
+• Nên mang theo portfolio từ tuần 8 để minh chứng.,,,,,
+Mẫu ghi bug,,,,,,,,,,,
+Ô nền vàng là ô cần điền. Dòng 5 là ví dụ minh hoạ (giả định) – xoá khi dùng thật.,,,,,,,,,,,
+,,,,,,,,,,,
+Bug ID,Tiêu đề,Mã TC,Môi trường,Các bước tái hiện,Kết quả thực tế,Kết quả mong đợi,Mức độ (Severity),Ưu tiên,Bằng chứng,Người báo,Trạng thái
+BUG-001,"Nút ""Gửi lại mã"" bấm được ngay khi vừa nhận OTP",E2E-B08,Chrome 130 / macOS / local,"1. Mở tin bất kỳ
+2. Ứng tuyển ngay → nhập email mới → gửi form
+3. Bấm ""Gửi lại mã"" ngay",Nhận thêm 1 email OTP,Nút bị ẩn/khoá đến khi hết đồng hồ,Minor,P3,video.mp4,Tester,New
+BUG-002,,,,,,,,,,,
+BUG-003,,,,,,,,,,,
+BUG-004,,,,,,,,,,,
+BUG-005,,,,,,,,,,,
+BUG-006,,,,,,,,,,,
+BUG-007,,,,,,,,,,,
+BUG-008,,,,,,,,,,,
+BUG-009,,,,,,,,,,,
+BUG-010,,,,,,,,,,,
+BUG-011,,,,,,,,,,,
+BUG-012,,,,,,,,,,,
+BUG-013,,,,,,,,,,,
+BUG-014,,,,,,,,,,,
+BUG-015,,,,,,,,,,,
+BUG-016,,,,,,,,,,,
+BUG-017,,,,,,,,,,,
+BUG-018,,,,,,,,,,,
+BUG-019,,,,,,,,,,,
+BUG-020,,,,,,,,,,,
+BUG-021,,,,,,,,,,,
+BUG-022,,,,,,,,,,,
+BUG-023,,,,,,,,,,,
+BUG-024,,,,,,,,,,,
+BUG-025,,,,,,,,,,,
+BUG-026,,,,,,,,,,,
