@@ -1,0 +1,19 @@
+# Office temporary files
+~$*.xlsx
+~$*.docx
+~$*.pptx
+*.tmp
+
+# Windows system files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Archives
+*.zip
+*.rar
+*.7z
+
+# Logs & Environment
+*.log
+.env

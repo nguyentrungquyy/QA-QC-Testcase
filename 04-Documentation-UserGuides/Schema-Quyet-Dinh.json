@@ -1,0 +1,595 @@
+{
+  "schemaType": "hrp.dynamic-form-config",
+  "schemaVersion": 1,
+  "exportedAt": "2026-10-13T04:13:50.079Z",
+  "payload": {
+    "formSetting": {
+      "general": {
+        "formName": "ĐỀ XUẤT RA QUYẾT ĐỊNH",
+        "formCode": "ĐỀ XUẤT RA QUYẾT ĐỊNH",
+        "formKey": "",
+        "formType": null,
+        "description": "",
+        "icon": "",
+        "iconFileId": null,
+        "iconFileName": null,
+        "lock": false,
+        "formName2": "PROPOSE A DECISION"
+      },
+      "generalSetting": {
+        "allowApproverEditForm": true,
+        "isUsedRejectProcess": "0",
+        "enablePrintButton": true,
+        "lRegVsApp": "0,3,4",
+        "lBtnPrint": "1,2",
+        "lThietBi": "1,2",
+        "reportType": "2",
+        "reportPath": "HDLD",
+        "otherReportPath": "",
+        "customReportParams": []
+      },
+      "emailSetting": {
+        "finalApprovalCc": {
+          "ccTo": "",
+          "applyTo": ""
+        },
+        "sendRequest": {
+          "emailTemplateCode": "thongtinraquyetdinh",
+          "sendTo": "1",
+          "ccTo": "1"
+        },
+        "cancelRequest": {
+          "emailTemplateCode": "",
+          "sendTo": "",
+          "ccTo": ""
+        },
+        "updateRequest": {
+          "emailTemplateCode": "",
+          "sendTo": "",
+          "ccTo": ""
+        },
+        "deleteRequest": {
+          "emailTemplateCode": "",
+          "sendTo": "",
+          "ccTo": ""
+        },
+        "substituteApproval": {
+          "emailTemplateCode": "",
+          "sendTo": "",
+          "ccTo": ""
+        },
+        "delegatedApproval": {
+          "emailTemplateCode": "",
+          "sendTo": "",
+          "ccTo": ""
+        },
+        "delegatedManagerLeaveNotice": {
+          "emailTemplateCode": "",
+          "sendTo": "",
+          "ccTo": "",
+          "overDays": "",
+          "leaveType": ""
+        }
+      }
+    },
+    "formDesign": {
+      "headerControls": [
+        {
+          "id": "header-register-line",
+          "type": "display",
+          "label": "SetupDynamicProcess.HeaderComposedText",
+          "fieldName": "",
+          "required": false,
+          "width": 100,
+          "displayKind": "text",
+          "defaultValue": "{registerDate} | {employeeName}"
+        },
+        {
+          "id": "header-employee-summary",
+          "type": "display",
+          "label": "SetupDynamicProcess.HeaderEmployeeSummary",
+          "fieldName": "",
+          "required": false,
+          "width": 100,
+          "displayKind": "employee-summary"
+        }
+      ],
+      "contentSettings": {
+        "enableGrid": false,
+        "gridDataFieldName": "Rows"
+      },
+      "sections": [
+        {
+          "id": "section-1784099243044",
+          "title": {
+            "vn": "Thông tin ứng viên",
+            "en": "Candidate information"
+          },
+          "fields": [
+            {
+              "id": "field-1784099262004-n4wj",
+              "type": "text",
+              "label": {
+                "vn": "Mã nhân viên",
+                "en": "Employee code"
+              },
+              "fieldName": "ApplicantCode",
+              "placeholder": "",
+              "required": false,
+              "width": 50,
+              "portalDisplayMode": "field-value",
+              "databaseTableName": "",
+              "databaseColumnName": "",
+              "editableSettings": {
+                "editable": false,
+                "hidden": false
+              }
+            },
+            {
+              "id": "field-1784099288357-dk2n",
+              "type": "text",
+              "label": {
+                "vn": "Họ và tên",
+                "en": "Full Name"
+              },
+              "fieldName": "FullName",
+              "placeholder": "",
+              "required": false,
+              "width": 50,
+              "portalDisplayMode": "field-value",
+              "databaseTableName": "",
+              "databaseColumnName": "",
+              "editableSettings": {
+                "editable": false,
+                "hidden": false
+              }
+            },
+            {
+              "id": "field-1791371818702-t51i",
+              "type": "combobox",
+              "label": {
+                "vn": "Bộ phận",
+                "en": "Department"
+              },
+              "fieldName": "AppDepartmentCode",
+              "placeholder": "",
+              "required": false,
+              "width": 50,
+              "portalDisplayMode": "field-value",
+              "comboboxName": "HCSSYS_DepartmentMulti",
+              "defaultValue": "",
+              "databaseTableName": "",
+              "databaseColumnName": "",
+              "editableSettings": {
+                "editable": false,
+                "hidden": false
+              }
+            },
+            {
+              "id": "field-1791371362812-e7kv",
+              "type": "combobox",
+              "label": {
+                "vn": "Chức danh",
+                "en": "Job title"
+              },
+              "fieldName": "AppJobWCode",
+              "placeholder": "",
+              "required": false,
+              "width": 50,
+              "portalDisplayMode": "field-value",
+              "comboboxName": "TAS_JobWorking",
+              "defaultValue": "",
+              "databaseTableName": "",
+              "databaseColumnName": "",
+              "editableSettings": {
+                "editable": false,
+                "hidden": false
+              }
+            }
+          ]
+        },
+        {
+          "id": "section-general-information",
+          "title": {
+            "vn": "Thông tin ra quyết định",
+            "en": "Decision information"
+          },
+          "fields": [
+            {
+              "id": "field-1789983941077-h3g6",
+              "type": "combobox",
+              "label": {
+                "vn": "Bộ phận",
+                "en": "Department"
+              },
+              "fieldName": "MoDepartmentCode",
+              "placeholder": "",
+              "required": false,
+              "width": 50,
+              "portalDisplayMode": "field-value",
+              "comboboxName": "HCSSYS_DepartmentMulti",
+              "defaultValue": "",
+              "databaseTableName": "",
+              "databaseColumnName": ""
+            },
+            {
+              "id": "field-1789983966296-u1qy",
+              "type": "combobox",
+              "label": {
+                "vn": "Chức danh",
+                "en": "Job title"
+              },
+              "fieldName": "MoJobWCode",
+              "placeholder": "",
+              "required": false,
+              "width": 50,
+              "portalDisplayMode": "field-value",
+              "comboboxName": "TAS_JobWorking",
+              "defaultValue": "",
+              "databaseTableName": "",
+              "databaseColumnName": ""
+            },
+            {
+              "id": "field-1791429424187-y9bi",
+              "type": "valueList",
+              "label": {
+                "vn": "Đề xuất quyết định",
+                "en": "Proposed decision"
+              },
+              "fieldName": "StatusRecruit",
+              "placeholder": "",
+              "required": false,
+              "width": 100,
+              "portalDisplayMode": "field-value",
+              "listName": "TASAT_Monitoring.StatusRecruit",
+              "defaultValue": "",
+              "editableSettings": {
+                "editable": false,
+                "hidden": false
+              },
+              "databaseTableName": "",
+              "databaseColumnName": ""
+            },
+            {
+              "id": "field-1784598483360-7c9r",
+              "type": "text-area",
+              "label": {
+                "vn": "Lý do đề xuất",
+                "en": "Reason for proposal"
+              },
+              "fieldName": "Note",
+              "placeholder": "",
+              "required": false,
+              "width": 100,
+              "portalDisplayMode": "field-value",
+              "databaseTableName": "",
+              "databaseColumnName": "",
+              "editableSettings": {
+                "editable": false,
+                "hidden": false
+              }
+            },
+            {
+              "id": "field-1782808940522-xgxx",
+              "type": "title",
+              "label": {
+                "vn": "Thông tin đợt tuyển",
+                "en": "Recruitment Drive Information"
+              },
+              "fieldName": "",
+              "placeholder": "",
+              "required": false,
+              "width": 100,
+              "titleFontSize": 14,
+              "titleFontWeight": "600",
+              "titleTextAlign": "left",
+              "titleColor": ""
+            },
+            {
+              "id": "field-1784598557812-lf4s",
+              "type": "text",
+              "label": {
+                "vn": "Mã đợt tuyển",
+                "en": "Recruitment batch code"
+              },
+              "fieldName": "RequisitionCode",
+              "placeholder": "",
+              "required": false,
+              "width": 50,
+              "portalDisplayMode": "field-value",
+              "databaseTableName": "",
+              "databaseColumnName": "",
+              "editableSettings": {
+                "editable": false,
+                "hidden": false
+              }
+            },
+            {
+              "id": "field-1791371903065-yief",
+              "type": "combobox",
+              "label": {
+                "vn": "Bộ phận",
+                "en": "Department"
+              },
+              "fieldName": "ReDepartmentCodes",
+              "placeholder": "",
+              "required": false,
+              "width": 50,
+              "portalDisplayMode": "field-value",
+              "comboboxName": "HCSSYS_DepartmentMulti",
+              "defaultValue": "",
+              "databaseTableName": "",
+              "databaseColumnName": "",
+              "editableSettings": {
+                "editable": false,
+                "hidden": false
+              }
+            },
+            {
+              "id": "field-1791371942574-2mbz",
+              "type": "combobox",
+              "label": {
+                "vn": "Chức danh",
+                "en": "Job title"
+              },
+              "fieldName": "ReJobWCode",
+              "placeholder": "",
+              "required": false,
+              "width": 50,
+              "portalDisplayMode": "field-value",
+              "editableSettings": {
+                "editable": false,
+                "hidden": false
+              },
+              "comboboxName": "TAS_JobWorking",
+              "defaultValue": "",
+              "databaseTableName": "",
+              "databaseColumnName": ""
+            },
+            {
+              "id": "field-1784598712211-qwnc",
+              "type": "number",
+              "label": {
+                "vn": "Số lượng",
+                "en": "Quantity"
+              },
+              "fieldName": "NumNeed",
+              "placeholder": "",
+              "required": false,
+              "width": 50,
+              "portalDisplayMode": "field-value",
+              "databaseTableName": "",
+              "databaseColumnName": "",
+              "editableSettings": {
+                "editable": false,
+                "hidden": false
+              }
+            }
+          ]
+        },
+        {
+          "id": "section-1782807958689",
+          "title": {
+            "vn": "Kết quả đánh giá",
+            "en": "Results evaluation"
+          },
+          "fields": [
+            {
+              "id": "field-1782808038393-qt9j",
+              "type": "grid",
+              "label": {
+                "vn": "Danh sách người tham gia",
+                "en": "List of reviewers"
+              },
+              "fieldName": "assessors",
+              "placeholder": "",
+              "required": false,
+              "width": 100,
+              "portalDisplayMode": "field-value",
+              "gridDataSourceMode": "manual",
+              "gridCheckboxName": "",
+              "gridColumns": [
+                {
+                  "id": "grid-column-1782808038393-xw1q",
+                  "fieldName": "ApproverName",
+                  "label": "Full name",
+                  "type": "text",
+                  "width": 180,
+                  "required": false,
+                  "comboboxName": "",
+                  "parm": "",
+                  "listName": "",
+                  "databaseTableName": "",
+                  "databaseColumnName": ""
+                },
+                {
+                  "id": "grid-column-1782808065915-31bf",
+                  "fieldName": "IsMainReview",
+                  "label": "Main reiview",
+                  "type": "checkbox",
+                  "width": 180,
+                  "required": false,
+                  "comboboxName": "",
+                  "parm": "",
+                  "listName": "",
+                  "databaseTableName": "",
+                  "databaseColumnName": ""
+                },
+                {
+                  "id": "grid-column-1784089238133-4pc7",
+                  "fieldName": "IsInterviewer",
+                  "label": "Interviewer",
+                  "type": "checkbox",
+                  "width": 180,
+                  "required": false,
+                  "comboboxName": "",
+                  "parm": "",
+                  "listName": "",
+                  "databaseTableName": "",
+                  "databaseColumnName": ""
+                },
+                {
+                  "id": "grid-column-1784096103382-atir",
+                  "fieldName": "StatusName",
+                  "label": "Appraisal status",
+                  "type": "text",
+                  "width": 180,
+                  "required": false,
+                  "listName": "",
+                  "comboboxName": "",
+                  "parm": "",
+                  "databaseTableName": "",
+                  "databaseColumnName": ""
+                },
+                {
+                  "id": "grid-column-1790750659756-y2i4",
+                  "fieldName": "AppraisalDate",
+                  "label": "Appraisal date",
+                  "type": "date",
+                  "width": 180,
+                  "required": false,
+                  "comboboxName": "",
+                  "parm": "",
+                  "listName": "",
+                  "databaseTableName": "",
+                  "databaseColumnName": ""
+                },
+                {
+                  "id": "grid-column-1790750664625-abc2",
+                  "fieldName": "AppraisalResult",
+                  "label": "Appraisal result",
+                  "type": "text",
+                  "width": 180,
+                  "required": false,
+                  "comboboxName": "",
+                  "parm": "",
+                  "listName": "",
+                  "databaseTableName": "",
+                  "databaseColumnName": ""
+                },
+                {
+                  "id": "grid-column-1790750664962-nf6p",
+                  "fieldName": "RankDetailName",
+                  "label": "Rank",
+                  "type": "text",
+                  "width": 180,
+                  "required": false,
+                  "comboboxName": "",
+                  "parm": "",
+                  "listName": "",
+                  "databaseTableName": "",
+                  "databaseColumnName": ""
+                }
+              ],
+              "editableSettings": {
+                "editable": false,
+                "hidden": false
+              }
+            }
+          ]
+        }
+      ],
+      "footerControls": [
+        {
+          "id": "field-1783418125498-zizj",
+          "type": "attach-file",
+          "label": "Đính Kèm",
+          "fieldName": "attach_file_hc4p",
+          "placeholder": "",
+          "required": false,
+          "width": 100,
+          "portalDisplayMode": "field-value",
+          "databaseTableName": "",
+          "databaseColumnName": ""
+        },
+        {
+          "id": "footer-cancel",
+          "type": "button",
+          "label": "Hủy",
+          "fieldName": "",
+          "required": false,
+          "width": 50,
+          "buttonKind": "cancel"
+        },
+        {
+          "id": "footer-submit",
+          "type": "button",
+          "label": "Gửi Duyệt",
+          "fieldName": "",
+          "required": false,
+          "width": 50,
+          "buttonKind": "submit"
+        }
+      ]
+    },
+    "processDesign": {
+      "processWorkflow": {
+        "startNodeId": "workflow-start-1783418156561-oarkf",
+        "endNodeId": "workflow-end-1783418168674-be0jj",
+        "nodes": [
+          {
+            "id": "workflow-start-1783418156561-oarkf",
+            "type": "start",
+            "title": "SetupDynamicProcess.Start",
+            "nextNodeId": "workflow-approver-1783418157923-6rko8"
+          },
+          {
+            "id": "workflow-approver-1783418157923-6rko8",
+            "type": "approver",
+            "title": "SetupDynamicProcess.ApproverDirectManager",
+            "subtitle": "SetupDynamicProcess.ApproverDirectManagerSubtitle",
+            "approverValue": "1",
+            "approverConfig": {
+              "approveLevel": 1,
+              "approverValue": "1",
+              "approveCode": "",
+              "jobPosCodes": "",
+              "jobwCodes": "",
+              "skipEmail": false,
+              "deadlineValue": 0,
+              "deadlineUnit": "h",
+              "overdueAction": "",
+              "leaveDayCondition": false,
+              "isFinalApprovalLevel": false,
+              "approveEmail": {
+                "emailTemplateCode": "duyettd",
+                "sendTo": "4",
+                "ccTo": "",
+                "conditionalCcTo": ""
+              },
+              "rejectEmail": {
+                "emailTemplateCode": "Khongduyettd",
+                "sendTo": "4",
+                "ccTo": "",
+                "conditionalCcTo": ""
+              },
+              "cancelApproveEmail": {
+                "emailTemplateCode": "",
+                "sendTo": "",
+                "ccTo": "",
+                "conditionalCcTo": ""
+              },
+              "cancelRejectEmail": {
+                "emailTemplateCode": "",
+                "sendTo": "",
+                "ccTo": "",
+                "conditionalCcTo": ""
+              }
+            },
+            "nextNodeId": "workflow-end-1783418168674-be0jj"
+          },
+          {
+            "id": "workflow-end-1783418168674-be0jj",
+            "type": "end",
+            "title": "SetupDynamicProcess.End",
+            "nextNodeId": null
+          }
+        ]
+      },
+      "approveSettings": {
+        "regulateBy": [],
+        "rules": []
+      }
+    }
+  }
+}
